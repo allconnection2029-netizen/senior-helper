@@ -2303,13 +2303,35 @@
     S.yt.state = "idle"; S.talk.state = "idle"; S.tmp.state = "idle";
   }
 
-  function goHome() {
-    stopRecords();
-    S.view = null; S.kiosk = null; S.scamId = null; S.sos = null;
-    render();
+  /* ───────────── 휴대폰 뒤로 가기 ↔ 첫 화면 (브라우저 history 연동) ─────────────
+     · 첫 화면(8개 버튼)은 기본 히스토리 엔트리 그대로 두고, 세부 화면에 들어갈 때만
+       history.pushState({ view: id }, '') 로 엔트리를 한 칸 쌓습니다.
+     · 휴대폰 뒤로 가기(popstate)로 앞 엔트리(첫 화면)에 돌아오면 세부 화면을 닫고
+       8개 메뉴 첫 화면을 그립니다.
+     · 첫 화면에는 쌓은 엔트리가 없으므로, 첫 화면에서 뒤로 가기를 누르면 앱/페이지 밖으로 나갑니다.
+     · 세부 화면끼리 옮길 때(예: 전화 걸기 → 자녀 설정, 긴급 바)는 replaceState 로 그 엔트리만
+       바꿔, 어느 세부 화면에서 뒤로 가기를 눌러도 첫 화면으로 돌아옵니다. */
+  function isKnownView(id) {
+    if (id === "sos" || id === "hospital") return true;
+    for (var i = 0; i < FEATURES.length; i++) if (FEATURES[i].id === id) return true;
+    return false;
   }
 
-  function openFeature(id) {
+  function historyView() {
+    try {
+      var st = history.state;
+      return (st && typeof st.view === "string") ? st.view : null;
+    } catch (e) { return null; }
+  }
+
+  function pushViewHistory(id) {
+    try {
+      if (historyView()) history.replaceState({ view: id }, "");
+      else history.pushState({ view: id }, "");
+    } catch (e) { /* history 를 막은 브라우저(옛 파일 미리보기 등)면 화면 전환만 합니다 */ }
+  }
+
+  function showView(id) {
     stopRecords();
     S.view = id; S.kiosk = null; S.scamId = null; S.sos = null;
     if (id === "scam") S.blockCopied = null;
@@ -2319,6 +2341,32 @@
     if (id === "talk") S.talk = { to: null, msg: "", state: "idle", err: "", copied: false };
     render();
   }
+
+  function openFeature(id) {
+    showView(id);
+    pushViewHistory(id);
+  }
+
+  function goHome() {
+    var wasDetail = !!S.view;
+    stopRecords();
+    S.view = null; S.kiosk = null; S.scamId = null; S.sos = null;
+    render();
+    /* 세부 화면에서 쌓은 히스토리 엔트리는 한 칸 뒤로 물려 되돌립니다(엔트리가 남지 않게) */
+    if (wasDetail && historyView()) {
+      try { history.back(); } catch (e) {}
+    }
+  }
+
+  /* 휴대폰 뒤로 가기(또는 브라우저 뒤로/앞으로) → history.state.view 에 맞는 화면 */
+  window.addEventListener("popstate", function (ev) {
+    var st = ev && ev.state;
+    var v = (st && typeof st.view === "string" && isKnownView(st.view)) ? st.view : null;
+    if (v) { showView(v); return; }
+    stopRecords();
+    S.view = null; S.kiosk = null; S.scamId = null; S.sos = null;
+    render();
+  });
 
   /* ───────────── 이벤트 ───────────── */
   document.addEventListener("click", function (ev) {
@@ -2366,9 +2414,9 @@
     if (!b) return;
     var act = b.dataset.act;
 
-    if (act === "open-sos") { stopRecords(); S.view = "sos"; S.sos = null; render(); return; }
-    if (act === "goto-hospital") { S.view = "hospital"; render(); return; }
-    if (act === "goto-settings") { stopRecords(); S.view = "settings"; render(); return; }
+    if (act === "open-sos") { openFeature("sos"); return; }
+    if (act === "goto-hospital") { openFeature("hospital"); return; }
+    if (act === "goto-settings") { openFeature("settings"); return; }
     if (act === "goto-home") { goHome(); return; }
     if (act === "geo-retry") { startGeo(true); return; }
     if (act === "sos-cancel") { S.sos = null; render(); return; }
@@ -2491,7 +2539,19 @@
     }
   });
 
-  render();
+  /* 처음 열 때: 휴대폰 뒤로 가기로 외부 페이지(유튜브 등)에서 돌아온 경우(back_forward)에는
+     history.state.view 화면을 되살립니다. 새로 열기·새로고침은 8개 메뉴 첫 화면으로 시작합니다. */
+  (function () {
+    var v = null;
+    try {
+      var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation"))[0];
+      if (nav && nav.type === "back_forward") {
+        var hv = historyView();
+        if (hv && isKnownView(hv)) v = hv;
+      }
+    } catch (e) {}
+    if (v) showView(v); else render();
+  })();
 })();
 </script>
 </body>
