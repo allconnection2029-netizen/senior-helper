@@ -438,12 +438,16 @@
   "use strict";
 
   /* GitHub Pages(https)로 열렸을 때만 같은 origin 의 manifest.webmanifest 를 붙입니다.
-     파일로 열었을 때(file://)는 외부 요청이 생기지 않도록 붙이지 않습니다. */
+     파일로 열었을 때(file://)는 외부 요청이 생기지 않도록 붙이지 않습니다.
+     (아이폰 Safari 는 data URI apple-touch-icon 을 못 읽는 경우가 있어 https 에서는 같은 origin PNG 도 함께 붙입니다) */
   try {
     if (/^https?:$/.test(location.protocol)) {
       var manifestLink = document.createElement("link");
       manifestLink.rel = "manifest"; manifestLink.href = "manifest.webmanifest";
       document.head.appendChild(manifestLink);
+      var touchLink = document.createElement("link");
+      touchLink.rel = "apple-touch-icon"; touchLink.setAttribute("sizes", "180x180"); touchLink.href = "apple-touch-icon.png";
+      document.head.appendChild(touchLink);
     }
   } catch (e) {}
 
