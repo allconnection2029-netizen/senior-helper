@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="어르신 비서">
+<meta name="application-name" content="어르신 비서">
+<meta name="description" content="어르신 비서 — 한 화면에 큰 버튼 8개. 전화 걸기, 택시 부르기, 키오스크 도우미, 사기문자 확인, 내 위치 문자, 가까운 병원·약국, 긴급 119·112, 자녀 설정. 인터넷·구독료 없이 이 파일 하나로 열립니다.">
+<title>어르신 비서</title>
+<style>
+  :root{
+    color-scheme: light only;
+    --ink:#111827; --navy:#0E1A33; --blue:#143C8B; --blue2:#1E4FA8;
+    --yellow:#FFE24B; --red:#B0141B; --red2:#C0141B; --green:#0F6B4F; --amber:#9A5B00;
+    --teal:#0B6E6E; --purple:#5A3E9E; --magenta:#A11B5A; --slate:#3B4860;
+    --line:#C4CBD6; --gray:#3A3F47; --bg:#E9EEF6; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:rgba(20,60,139,.15)}
+  html{font-size:22px; -webkit-text-size-adjust:100%; color-scheme:light only; background-color:#ffffff;}
+  body{
+    margin:0; background-color:#ffffff; color:#111827; line-height:1.4;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  }
+  .app{max-width:560px; margin:0 auto; height:100dvh; display:flex; flex-direction:column; background:var(--bg); overflow:hidden}
+
+  /* ── 머리글 (삼성 인터넷 '어둡게 보기'에서도 항상 밝게 보이도록 고정 라이트 테마) ── */
+  header{
+    background:#f8fafc !important; color:#111827 !important; padding:.42rem .55rem; display:flex; align-items:center; gap:.5rem;
+    border-bottom:.26rem solid #143C8B; flex:0 0 auto; position:relative; z-index:10;
+  }
+  header .tt{min-width:0; flex:1}
+  header h1{font-size:1.08rem; margin:0; font-weight:900; letter-spacing:-.02em; white-space:nowrap; line-height:1.2; color:#111827 !important}
+  header .sub{display:block; font-size:.74rem; font-weight:700; color:#334155 !important; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .homebtn{
+    background:#143C8B !important; color:#ffffff !important; border:2px solid #0E2A63; border-radius:.65rem; font-family:inherit;
+    font-weight:900; font-size:1.05rem; min-height:2.35rem; padding:.15rem .7rem; flex:0 0 auto; cursor:pointer; line-height:1;
+  }
+  .homebtn:active{background:#0E2A63}
+  body.home .homebtn{display:none}
+
+  /* ── 상단 항상 보이는 긴급 바 ── */
+  .urgentbar{
+    flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:.3rem; width:100%;
+    border:0; background:var(--red); color:#fff; font-family:inherit; font-weight:900; font-size:.82rem;
+    padding:.34rem .5rem; cursor:pointer; letter-spacing:-.01em; line-height:1.2; border-bottom:2px solid #7E0E13;
+  }
+  .urgentbar .ub-sub{font-size:.74rem; font-weight:800; color:#FFD9D9; margin-left:.2rem}
+  .urgentbar:active{background:#960F15}
+
+  /* ── 본문 ── */
+  main{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:.55rem .6rem 1.4rem; padding-bottom:calc(1.4rem + env(safe-area-inset-bottom))}
+  body.home main{padding:.4rem; padding-bottom:calc(.4rem + env(safe-area-inset-bottom)); overflow:hidden; display:flex}
+
+  /* ── 첫 화면: 2열 × 4행 큰 아이콘 8개 ── */
+  .homegrid{
+    flex:1; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(4, minmax(0,1fr));
+    gap:.42rem; width:100%; min-height:0;
+  }
+  .tile{
+    border:0; border-radius:1.05rem; color:#fff; font-family:inherit; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.12rem;
+    padding:.25rem .2rem; min-height:0; overflow:hidden; position:relative;
+    box-shadow:0 .24rem 0 rgba(0,0,0,.28);
+  }
+  .tile::after{content:""; position:absolute; inset:0; border-radius:inherit; border:2px solid rgba(255,255,255,.16); pointer-events:none}
+  .tile:active{transform:translateY(3px); box-shadow:0 .04rem 0 rgba(0,0,0,.28)}
+  .tile .ico{font-size:2.15rem; line-height:1.05; filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+  .tile .lb{font-size:.85rem; font-weight:900; letter-spacing:-.03em; line-height:1.14; text-align:center; white-space:nowrap}
+  .t-call{background:var(--green)}
+  .t-taxi{background:#B26A00}
+  .t-talk{background:var(--teal)}
+  .t-youtube{background:var(--red2)}
+  .t-kiosk{background:var(--blue)}
+  .t-scam{background:var(--magenta)}
+  .t-loc{background:var(--purple)}
+  .t-settings{background:var(--slate)}
+
+  /* ── 공통 글자·카드 ── */
+  h2.lead{font-size:1.12rem; margin:.05rem 0 .45rem; font-weight:900; letter-spacing:-.02em; line-height:1.25}
+  h3.sec{font-size:.95rem; margin:.85rem 0 .4rem; font-weight:900}
+  p{margin:.3rem 0}
+  .hint{font-size:.82rem; color:var(--gray); margin:.45rem 0}
+  .foot{font-size:.76rem; color:#5E6673; line-height:1.45; margin:.8rem 0 .2rem}
+  .warncard{
+    background:#FFF6C9; border:2px solid #D9B400; border-radius:.85rem; padding:.6rem .75rem;
+    font-size:.86rem; font-weight:800; margin:.45rem 0 .6rem; line-height:1.4;
+  }
+  .stack{display:flex; flex-direction:column; gap:.5rem}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:.5rem}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+
+  /* ── 버튼 ── */
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:.4rem; width:100%;
+    border:2px solid var(--blue); background:#fff; color:var(--blue); font-family:inherit;
+    font-weight:900; font-size:1rem; padding:.7rem .55rem; border-radius:.9rem; min-height:3.4rem;
+    text-decoration:none; text-align:center; cursor:pointer; line-height:1.25;
+  }
+  .btn:active{transform:translateY(2px)}
+  .btn.solid{background:var(--blue); color:#fff; border-color:var(--blue); box-shadow:0 3px 0 rgba(0,0,0,.22)}
+  .btn.yellow{background:var(--yellow); color:#111; border-color:#D9B400; box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .btn.amber{background:#B26A00; color:#fff; border-color:#B26A00; box-shadow:0 3px 0 rgba(0,0,0,.22)}
+  .btn.red{background:var(--red2); color:#fff; border-color:var(--red2); box-shadow:0 3px 0 rgba(0,0,0,.22)}
+  .btn.green{background:var(--green); color:#fff; border-color:var(--green); box-shadow:0 3px 0 rgba(0,0,0,.22)}
+  .btn.navy{background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 3px 0 rgba(0,0,0,.22)}
+  .btn.ghost{border-color:var(--line); color:var(--gray); background:#fff}
+  .btn.tel{min-height:3.85rem; font-size:1.06rem}
+  .btn.sm{min-height:2.9rem; font-size:.88rem; padding:.4rem .35rem}
+  .btn.disabled{opacity:.42; pointer-events:none; box-shadow:none}
+
+  /* ── 큰 마이크 버튼 (말로 듣기) ── */
+  .micwrap{display:flex; flex-direction:column; align-items:center; gap:.4rem; margin:.5rem 0 .55rem}
+  .micbtn{
+    width:7rem; height:7rem; border-radius:50%; border:0; background:var(--red2); color:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.02rem;
+    box-shadow:0 .28rem 0 rgba(0,0,0,.25); cursor:pointer; font-family:inherit; padding:0;
+  }
+  .micbtn .micico{font-size:2.45rem; line-height:1}
+  .micbtn .miclabel{font-size:.76rem; font-weight:900; letter-spacing:-.03em; white-space:nowrap}
+  .micbtn:active{transform:translateY(3px); box-shadow:0 .05rem 0 rgba(0,0,0,.25)}
+  .micbtn.listening{animation:pulse 1.15s infinite}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(192,20,27,.45), 0 .28rem 0 rgba(0,0,0,.25)}
+    70%{box-shadow:0 0 0 1.05rem rgba(192,20,27,0), 0 .28rem 0 rgba(0,0,0,.25)}
+    100%{box-shadow:0 0 0 0 rgba(192,20,27,0), 0 .28rem 0 rgba(0,0,0,.25)}
+  }
+  .micstatus{font-size:.84rem; font-weight:800; color:var(--gray); text-align:center; line-height:1.35}
+  .micwrap .btn{width:100%}
+  .resultcard{background:#fff; border:2px solid var(--line); border-radius:.95rem; padding:.65rem .8rem; margin:.5rem 0 .6rem}
+  .resultcard .k{font-size:.76rem; font-weight:900; color:var(--blue)}
+  .resultcard .q{font-size:1.2rem; font-weight:900; margin:.08rem 0 .25rem; word-break:keep-all; overflow-wrap:anywhere}
+  .resultcard .raw{font-size:.8rem; font-weight:700; color:#57606D; margin-bottom:.5rem}
+  .quickgrid{display:grid; grid-template-columns:1fr 1fr; gap:.5rem}
+  .quick{
+    display:flex; align-items:center; justify-content:center; min-height:3.4rem; padding:.4rem .3rem;
+    background:#fff; border:2px solid #8FA3C4; border-radius:.85rem; color:#16233C; font-family:inherit;
+    font-weight:900; font-size:.95rem; text-decoration:none; text-align:center; line-height:1.25; cursor:pointer;
+  }
+  .quick:active{background:#FFE9E9}
+  .persongrid{display:grid; grid-template-columns:1fr 1fr; gap:.45rem}
+  .person{
+    display:flex; flex-direction:column; align-items:flex-start; gap:.05rem; width:100%;
+    background:#fff; border:2px solid #8FA3C4; border-radius:.9rem; padding:.45rem .55rem;
+    font-family:inherit; text-align:left; cursor:pointer; min-height:3.6rem;
+  }
+  .person .ptop{display:flex; align-items:center; gap:.3rem; width:100%; min-width:0}
+  .person .ico{font-size:1.25rem; line-height:1.05; flex:0 0 auto}
+  .person .nm{font-size:1rem; font-weight:900; color:#16233C; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0}
+  .person .go{margin-left:auto; font-size:1rem; font-weight:900; color:#0B5A42; flex:0 0 auto}
+  .person .no{font-size:.8rem; font-weight:800; color:#57606D; letter-spacing:-.01em; white-space:nowrap}
+  .person[aria-pressed="true"]{background:#FFF6C9; border-color:#C9A600; box-shadow:inset 0 0 0 2px #C9A600}
+  .guidebox{background:#F2FBF6; border:2px solid #89B79F; border-radius:.95rem; padding:.65rem .8rem; margin:.55rem 0 .2rem}
+  .guidebox .gh{font-size:.94rem; font-weight:900; color:#0B5A42; margin-bottom:.2rem}
+  .guidebox .todo{margin:.15rem 0 .55rem}
+  .field textarea{min-height:5.6rem; resize:vertical; line-height:1.45}
+  .voiceguide{background:#EDF2FB; border:2px solid #9DB8E8; border-radius:.95rem; padding:.6rem .8rem; margin:.5rem 0 .55rem}
+  .voiceguide .vg-h{font-size:.8rem; font-weight:900; color:var(--blue)}
+  .voiceguide .vg-big{font-size:.95rem; font-weight:900; line-height:1.35; margin-top:.15rem; word-break:keep-all}
+  .voiceguide .vg-say{font-size:1.14rem; font-weight:900; color:var(--blue); line-height:1.3; margin:.25rem 0; word-break:keep-all}
+  .voiceguide .vg-note{font-size:.76rem; font-weight:700; color:#4E5A6B; line-height:1.4}
+
+  /* ── 전화 걸기 카드 ── */
+  .callcard{
+    display:flex; align-items:center; gap:.65rem; width:100%; text-decoration:none; text-align:left;
+    background:var(--green); color:#fff; border:0; border-radius:1rem; padding:.68rem .85rem;
+    min-height:4.15rem; margin-bottom:.5rem; font-family:inherit; cursor:pointer;
+    box-shadow:0 .22rem 0 rgba(0,0,0,.24);
+  }
+  .callcard:active{transform:translateY(3px); box-shadow:0 .04rem 0 rgba(0,0,0,.24)}
+  .callcard .ico{font-size:1.85rem; line-height:1.05; flex:0 0 auto}
+  .callcard .txt{flex:1; min-width:0}
+  .callcard .nm{display:block; font-size:1.22rem; font-weight:900; letter-spacing:-.02em; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .callcard .no{display:block; font-size:.98rem; font-weight:800; opacity:.96; margin-top:2px; letter-spacing:.01em; white-space:nowrap}
+  .callcard .go{font-size:1.25rem; flex:0 0 auto; opacity:.9}
+  .callcard.empty{background:#5B6472}
+  .callcard.empty .no{opacity:.92}
+
+  /* ── 위치 상태 카드 ── */
+  .statuscard{
+    background:#fff; border:2px solid var(--line); border-radius:.95rem; padding:.65rem .8rem; margin:.35rem 0 .5rem;
+  }
+  .statuscard.ok{border-color:#89B79F; background:#F2FBF6}
+  .statuscard.bad{border-color:#E2B3B3; background:#FFF5F5}
+  .statuscard.compact{padding:.5rem .7rem; margin:.2rem 0 .5rem}
+  .statuscard .k{font-size:.76rem; font-weight:900; color:var(--blue); letter-spacing:.01em}
+  .statuscard .st{font-size:1rem; font-weight:900; margin-top:.15rem}
+  .statuscard .bigaddr{font-size:1.12rem; font-weight:900; line-height:1.3; margin-top:.12rem; word-break:keep-all; overflow-wrap:anywhere}
+  .statuscard .coords{font-size:.8rem; font-weight:700; color:#4E5A6B; margin-top:.15rem}
+  .statuscard .btn{margin-top:.45rem}
+
+  /* ── 택시 목적지·안내문 ── */
+  .dest{
+    display:flex; flex-direction:column; align-items:flex-start; gap:1px; width:100%; text-align:left;
+    background:#fff; border:2px solid #8FA3C4; border-radius:.9rem; padding:.6rem .8rem;
+    font-family:inherit; cursor:pointer; min-height:3.4rem;
+  }
+  .dest .dn{font-size:1.08rem; font-weight:900; color:#16233C; line-height:1.25}
+  .dest .da{font-size:.82rem; font-weight:700; color:#57606D; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere}
+  .dest[aria-pressed="true"]{background:#FFF6C9; border-color:#C9A600; box-shadow:inset 0 0 0 2px #C9A600}
+  .dest[aria-pressed="true"] .dn{color:#111}
+  .dest[aria-pressed="true"] .da{color:#4A3B00}
+  .scriptcard{
+    background:var(--yellow); border:.15rem solid #C9A600; border-radius:1rem; padding:.75rem .85rem;
+    margin:.55rem 0 .65rem; box-shadow:0 .2rem 0 rgba(0,0,0,.16);
+  }
+  .scriptcard .scripthead{font-size:.86rem; font-weight:900; color:#5A4300; letter-spacing:-.01em}
+  .scriptcard .line{margin:.45rem 0 0}
+  .scriptcard .line .k{display:block; font-size:.76rem; font-weight:900; color:#6A4F00}
+  .scriptcard .line b{display:block; font-size:1.15rem; font-weight:900; color:#111; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere}
+
+  /* ── 위치 문자 ── */
+  .field{margin:.55rem 0}
+  .field label{display:block; font-size:.8rem; font-weight:900; color:var(--gray); margin-bottom:.22rem}
+  .field input, .field textarea{
+    width:100%; font-family:inherit; font-size:1rem; padding:.55rem .65rem; border:2px solid var(--line);
+    border-radius:.7rem; background:#FBFCFE; color:var(--ink);
+  }
+  .field input:focus{outline:3px solid #9DB8E8; border-color:var(--blue)}
+  .previewbox{background:#EDF2FB; border:2px solid #B9CBE8; border-radius:.85rem; padding:.6rem .75rem; margin:.5rem 0 .65rem}
+  .previewbox .k{font-size:.76rem; font-weight:900; color:var(--blue)}
+  .previewbox .previewtext{font-size:.88rem; font-weight:700; margin-top:.2rem; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere}
+
+  /* ── 선택 세그먼트 ── */
+  .seg{display:flex; gap:.35rem}
+  .seg button{
+    flex:1; font-family:inherit; font-size:.84rem; font-weight:900; padding:.55rem .2rem; border-radius:.65rem;
+    border:2px solid var(--line); background:#fff; color:var(--gray); cursor:pointer; min-height:2.9rem;
+  }
+  .seg button[aria-pressed="true"]{border-color:var(--blue); background:#E6EEFB; color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue)}
+
+  /* ── 키오스크 ── */
+  .kmenu{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2rem;
+    border:0; border-radius:1rem; background:var(--blue); color:#fff; font-family:inherit; font-weight:900;
+    font-size:1rem; padding:.75rem .3rem; min-height:6.4rem; cursor:pointer; box-shadow:0 .2rem 0 rgba(0,0,0,.24); line-height:1.2; text-align:center;
+  }
+  .kmenu .ico{font-size:1.9rem; line-height:1.1}
+  .kmenu:active{transform:translateY(3px); box-shadow:0 .04rem 0 rgba(0,0,0,.24)}
+  .steps{display:flex; gap:.25rem; margin:.2rem 0 .6rem}
+  .steps span{height:.35rem; flex:1; background:#DCE3EE; border-radius:99px}
+  .steps span.on{background:var(--blue)}
+  .stepnum{font-size:.88rem; font-weight:900; color:var(--blue); letter-spacing:.02em; margin-bottom:.25rem}
+  .kiosk{border:3px solid var(--navy); border-radius:1rem; padding:.6rem; background:#F7F9FD; margin-top:.2rem}
+  .kiosk .screen-title{font-size:.92rem; font-weight:900; color:var(--gray); margin:.1rem 0 .45rem}
+  .option{
+    display:flex; align-items:center; gap:.6rem; width:100%; text-align:left; font-family:inherit;
+    background:#fff; border:2px solid #8FA3C4; border-radius:.9rem; padding:.65rem .75rem;
+    font-size:.98rem; font-weight:900; color:#16233C; margin-bottom:.45rem; min-height:3.4rem; cursor:pointer; line-height:1.25;
+  }
+  .option:last-child{margin-bottom:0}
+  .option:active{background:#E9EEF6}
+  .option .price{margin-left:auto; flex:0 0 auto; white-space:nowrap; font-size:.92rem; color:var(--blue); font-weight:900}
+  .option .qty{margin-left:auto; flex:0 0 auto; white-space:nowrap; font-size:.92rem; color:var(--green); font-weight:900}
+  .option .nm{flex:1 1 auto; min-width:0; line-height:1.25}
+  .cartbar{
+    display:flex; align-items:center; gap:.6rem; background:#0E1A33; color:#fff; border-radius:.9rem;
+    padding:.55rem .75rem; margin-top:.55rem; font-size:.92rem; font-weight:800;
+  }
+  .cartbar .btn{flex:0 0 auto; width:auto; min-height:2.7rem; font-size:.88rem; padding:.35rem .7rem}
+  .receipt{background:#fff; border:3px dashed #8FA3C4; border-radius:.8rem; padding:.85rem; text-align:center; font-size:.96rem}
+  .receipt .num{font-size:3rem; font-weight:900; color:var(--red); line-height:1.1; margin:.2rem 0}
+  .cardslot{background:#1A1A1A; border-radius:1rem; padding:.9rem; color:#fff; text-align:center}
+  .cardslot .slot{height:.6rem; background:#000; border-radius:99px; margin:.55rem 0 .85rem; box-shadow:inset 0 2px 6px #000}
+  .cardslot .card{width:70%; height:4.2rem; margin:0 auto; border-radius:.6rem; background:linear-gradient(135deg,#4E7BD1,#8FB0E8); border:2px solid #DDE7F7; position:relative}
+  .cardslot .card::after{content:""; position:absolute; left:8%; top:28%; width:26%; height:22%; background:#F2C94C; border-radius:.2rem}
+  .tip{font-weight:700; font-size:.82rem}
+
+  /* ── 사기 문자 ── */
+  .case{
+    display:flex; align-items:center; gap:.7rem; width:100%; font-family:inherit; text-align:left;
+    background:#fff; border:2px solid var(--line); border-left:10px solid var(--red); border-radius:.8rem;
+    padding:.72rem .8rem; margin-bottom:.5rem; font-size:.98rem; font-weight:900; color:var(--ink); min-height:3.8rem; cursor:pointer;
+  }
+  .case .ico{font-size:1.4rem}
+  .case:active{background:#FDECEC}
+  .sms{background:#DCE7F7; border-radius:1rem 1rem 1rem .2rem; padding:.75rem .85rem; font-size:.94rem; line-height:1.5; margin:.45rem 0 .7rem; border:2px solid #B9CBE8; word-break:keep-all; overflow-wrap:anywhere}
+  .why, .todo{margin:.35rem 0 .2rem; padding-left:1.1rem}
+  .why li, .todo li{margin:.32rem 0; font-size:.94rem; line-height:1.42}
+  .why li{color:#333A44}
+  .todo li{font-weight:800}
+  .detail-head{display:flex; align-items:center; gap:.6rem; background:var(--navy); color:#fff; border-radius:.9rem; padding:.7rem .85rem; margin-bottom:.65rem}
+  .detail-head .t{font-size:1.02rem; font-weight:900}
+  .pill{display:inline-block; background:#FFE24B; color:#111; font-size:.82rem; font-weight:900; border-radius:99px; padding:.12rem .55rem}
+
+  /* ── 설정 ── */
+  .setblock{background:#fff; border:2px solid var(--line); border-radius:.9rem; padding:.6rem .65rem; margin-bottom:.55rem}
+  .sethead{font-size:.84rem; font-weight:900; color:var(--blue); margin-bottom:.4rem}
+  .pair{display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr); gap:.4rem; margin-bottom:.4rem}
+  .pair:last-child{margin-bottom:0}
+  .pair input{
+    width:100%; min-width:0; font-family:inherit; font-size:.92rem; padding:.5rem .55rem; border:2px solid var(--line);
+    border-radius:.6rem; background:#FBFCFE; color:var(--ink);
+  }
+  .pair input:focus{outline:3px solid #9DB8E8; border-color:var(--blue)}
+
+  /* ── 토스트 ── */
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:1.6rem; background:#111; color:#fff;
+    font-size:.92rem; font-weight:900; padding:.55rem 1rem; border-radius:99px; z-index:50; opacity:0;
+    transition:opacity .18s; pointer-events:none; max-width:92vw; text-align:center;
+  }
+  .toast.on{opacity:1}
+
+  /* ── 삼성 인터넷 '어둡게 보기' · 시스템 다크 모드에서도 항상 밝고 선명한 고대비 유지 ── */
+  @media (prefers-color-scheme: dark){
+    :root{ color-scheme:light only; }
+    html, body{ background-color:#ffffff !important; color:#111827 !important; }
+    .app, main{ background-color:var(--bg); color:#111827; }
+    header{ background:#f8fafc !important; color:#111827 !important; border-bottom-color:#143C8B !important; }
+    header h1{ color:#111827 !important; }
+    header .sub{ color:#334155 !important; }
+    .homebtn{ background:#143C8B !important; color:#ffffff !important; border-color:#0E2A63 !important; }
+    .urgentbar{ background:#B0141B !important; color:#ffffff !important; }
+    .urgentbar .ub-sub{ color:#FFD9D9 !important; }
+    .tile{ color:#ffffff !important; }
+    .btn{ background:#ffffff; color:#143C8B; }
+    .btn.yellow{ background:#FFE24B; color:#111111; }
+    .scriptcard{ background:#FFE24B; color:#111827; }
+  }
+
+  @media (max-width:360px){
+    .tile .lb{font-size:.8rem}
+    .callcard .nm{font-size:1.14rem}
+  }
+</style>
+</head>
+<body class="home">
+<div class="app">
+  <header>
+    <button class="homebtn" id="homeBtn" type="button" aria-label="처음 화면으로 돌아가기">← 처음</button>
+    <div class="tt">
+      <h1 id="hdrTitle">어르신 비서</h1>
+      <span class="sub" id="hdrSub">필요한 버튼을 누르세요</span>
+    </div>
+  </header>
+  <button class="urgentbar" id="urgentBar" type="button" data-act="open-sos" aria-label="긴급 119 또는 112에 전화하기">
+    <span aria-hidden="true">🆘</span> 긴급 119 · 112 <span class="ub-sub">누르면 연결</span>
+  </button>
+  <main id="view" role="main"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>
+/* =====================================================================
+   어르신 비서 — 단일 HTML · 인터넷 없이 열림 · 서버·구독료 없음
+   ─ 구조 (기능 추가는 아래 두 군데만 고치면 됩니다) ─
+   1) FEATURES 목록에 항목 추가  { id, ico, label, cls, title, sub }
+   2) viewXxx() 화면 함수를 만들고 render()의 switch에 case 추가
+   데이터는 이 휴대폰의 localStorage("seniorSecretary.v1")에만 저장됩니다.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ───────────── 저장 데이터 ───────────── */
+  var KEY = "seniorSecretary.v1";
+  var N_CONTACT = 6;   // 전화 걸기 최대 6명
+  var N_DEST = 4;      // 택시 목적지 최대 4곳
+
+  function defaultData() {
+    return {
+      scale: 1,
+      contacts: [
+        { name: "큰아들", tel: "" }, { name: "딸", tel: "" }, { name: "배우자", tel: "" },
+        { name: "단골병원", tel: "" }, { name: "동네약국", tel: "" }, { name: "", tel: "" }
+      ],
+      destinations: [
+        { name: "집", addr: "" }, { name: "다니는 병원", addr: "" },
+        { name: "아들집", addr: "" }, { name: "딸집", addr: "" }
+      ],
+      taxiName: "단골 콜택시", taxiTel: "",
+      smsName: "가족", smsTel: ""
+    };
+  }
+
+  function normList(src, defs, n, keys) {
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var s = (src && src[i]) || {};
+      var o = {};
+      for (var k = 0; k < keys.length; k++) {
+        var key = keys[k];
+        o[key] = (typeof s[key] === "string") ? s[key] : (defs[i] ? defs[i][key] : "");
+      }
+      out.push(o);
+    }
+    return out;
+  }
+
+  function load() {
+    var d = defaultData();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (typeof o.scale === "number" && o.scale > 0) d.scale = o.scale;
+        d.contacts = normList(o.contacts, d.contacts, N_CONTACT, ["name", "tel"]);
+        d.destinations = normList(o.destinations, d.destinations, N_DEST, ["name", "addr"]);
+        if (typeof o.taxiName === "string" && o.taxiName) d.taxiName = o.taxiName;
+        if (typeof o.taxiTel === "string") d.taxiTel = o.taxiTel;
+        if (typeof o.smsName === "string" && o.smsName) d.smsName = o.smsName;
+        if (typeof o.smsTel === "string") d.smsTel = o.smsTel;
+      }
+    } catch (e) { /* 저장이 막힌 브라우저면 메모리에만 둡니다 */ }
+    return d;
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+    catch (e) { return false; }
+  }
+
+  var data = load();
+
+  /* ───────────── 화면 상태 ───────────── */
+  var S = {
+    view: null,        // null = 첫 화면(8개 버튼)
+    kiosk: null,       // null = 키오스크 메뉴, {mode, step...} 또는 {guide, step}
+    scamId: null,
+    sos: null,         // null 또는 "119" / "112"
+    dest: null,        // 선택한 택시 목적지 번호
+    mapApp: "naver",   // 병원·약국 지도 앱 선택
+    locMemo: "",       // 내 위치 문자 한 줄 메모
+    yt: { state: "idle", text: "", query: "", err: "", typed: "" },
+    talk: { to: null, msg: "", state: "idle", err: "", copied: false }
+  };
+
+  /* 음성 인식 (Web Speech API) — 지원 않는 브라우저면 버튼·입력칸으로 대신합니다 */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var YT_REC = null, TALK_REC = null;
+
+  /* 위치(GPS) 상태 — 택시 부르기와 내 위치 문자에서 같이 씁니다 */
+  var GEO = { status: "idle", lat: null, lng: null, addr: null, code: null };
+
+  /* ───────────── 작은 도우미 ───────────── */
+  function el(id) { return document.getElementById(id); }
+  function digits(s) { return String(s || "").replace(/[^0-9+]/g, ""); }
+  function won(n) { return n.toLocaleString("ko-KR") + "원"; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function toast(msg) {
+    var t = el("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove("on"); }, 1800);
+  }
+  function say(msg) { el("live").textContent = msg; }
+
+  /* ───────────── 8개 기능 목록 (첫 화면 버튼판) ───────────── */
+  var FEATURES = [
+    { id: "call",     ico: "📞", label: "전화<br>걸기",         cls: "t-call",     title: "전화 걸기",         sub: "이름을 누르면 바로 걸립니다" },
+    { id: "taxi",     ico: "🚕", label: "택시<br>부르기",       cls: "t-taxi",     title: "택시 부르기",       sub: "위치와 가는 곳을 알려 드립니다" },
+    { id: "talk",     ico: "💬", label: "말로<br>문자·카톡",   cls: "t-talk",     title: "말로 문자·카톡",    sub: "말하면 문자·카톡으로 보냅니다" },
+    { id: "youtube",  ico: "🎵", label: "유튜브<br>말로 보기", cls: "t-youtube",  title: "유튜브 말로 보기",  sub: "말하면 유튜브에서 찾아 드립니다" },
+    { id: "kiosk",    ico: "🖥️", label: "키오스크<br>도우미",   cls: "t-kiosk",    title: "키오스크 도우미",   sub: "한 단계씩 따라 누르세요" },
+    { id: "scam",     ico: "🚨", label: "사기문자<br>확인",     cls: "t-scam",     title: "사기문자 확인",     sub: "누르기 전에 3초만 멈추세요" },
+    { id: "loc",      ico: "📍", label: "내 위치<br>보내기",     cls: "t-loc",      title: "내 위치 보내기",    sub: "가족에게 지금 위치를 문자로 보냅니다" },
+    { id: "settings", ico: "⚙️", label: "자녀 설정",             cls: "t-settings", title: "자녀 설정",         sub: "번호·목적지·콜택시·글씨 크기" }
+  ];
+
+  /* 첫 화면 밖에서 여는 화면(긴급 바·내 위치 안의 병원 찾기)의 머리글 */
+  var EXTRA_TITLES = {
+    sos: ["긴급 119 · 112", "한 번 더 확인 후 전화가 걸립니다"],
+    hospital: ["가까운 병원·약국", "지도에서 주변을 찾습니다"]
+  };
+
+  /* ───────────── 첫 화면 ───────────── */
+  function viewHome() {
+    var h = '<div class="homegrid" role="group" aria-label="어르신 비서 기능 8개">';
+    for (var i = 0; i < FEATURES.length; i++) {
+      var f = FEATURES[i];
+      h += '<button class="tile ' + f.cls + '" type="button" data-feature="' + f.id + '">' +
+           '<span class="ico" aria-hidden="true">' + f.ico + '</span>' +
+           '<span class="lb">' + f.label + '</span></button>';
+    }
+    return h + '</div>';
+  }
+
+  /* ───────────── 1. 전화 걸기 ───────────── */
+  function icoFor(name) {
+    var n = String(name || "");
+    if (/병원|의원|보건/.test(n)) return "🏥";
+    if (/약국|약방/.test(n)) return "💊";
+    if (/아들|딸|손|배우자|아내|남편|엄마|아빠|가족/.test(n)) return "👨‍👩‍👧";
+    return "📞";
+  }
+
+  function viewCall() {
+    var h = '<h2 class="lead">📞 전화 걸기</h2>' +
+      '<div class="warncard">이름을 누르면 전화 화면이 열립니다. <b>초록색 통화 버튼</b>을 누르면 걸립니다.</div>';
+    var anyTel = false;
+    for (var i = 0; i < data.contacts.length; i++) {
+      var c = data.contacts[i];
+      var num = digits(c.tel);
+      var nm = (c.name || "").trim() || ("연락처 " + (i + 1));
+      if (!num) {
+        h += '<button class="callcard empty" type="button" data-act="goto-settings">' +
+          '<span class="ico" aria-hidden="true">' + (c.name ? icoFor(c.name) : "➕") + '</span>' +
+          '<span class="txt"><span class="nm">' + esc(nm) + '</span><span class="no">번호 넣기 (자녀 설정)</span></span>' +
+          '<span class="go" aria-hidden="true">⚙</span></button>';
+      } else {
+        anyTel = true;
+        h += '<a class="callcard" href="tel:' + esc(num) + '" aria-label="' + esc(nm) + ' ' + esc(c.tel) + '에 전화 걸기">' +
+          '<span class="ico" aria-hidden="true">' + icoFor(c.name) + '</span>' +
+          '<span class="txt"><span class="nm">' + esc(nm) + '</span><span class="no">' + esc(c.tel) + '</span></span>' +
+          '<span class="go" aria-hidden="true">▶</span></a>';
+      }
+    }
+    if (!anyTel) {
+      h += '<p class="hint">아직 저장된 번호가 없습니다. 첫 화면 오른쪽 아래 <b>⚙ 자녀 설정</b>에서 번호를 넣어 주세요. (6명까지)</p>';
+    } else {
+      h += '<p class="foot">번호를 바꾸려면 첫 화면의 ⚙ 자녀 설정을 누르세요. 번호는 이 휴대폰 안에만 저장됩니다.</p>';
+    }
+    return h;
+  }
+
+  /* ───────────── GPS 위치 + 주소 찾기 ───────────── */
+  function startGeo(force) {
+    if (!force && (GEO.status === "loading" || GEO.status === "ok")) return;
+    if (!("geolocation" in navigator)) {
+      GEO.status = "error"; GEO.code = "unsupported"; afterGeo(); return;
+    }
+    GEO.status = "loading"; GEO.code = null; GEO.addr = null;
+    afterGeo();
+    try {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        GEO.lat = pos.coords.latitude;
+        GEO.lng = pos.coords.longitude;
+        GEO.status = "ok";
+        afterGeo();
+        reverseGeo(GEO.lat, GEO.lng);
+      }, function (err) {
+        GEO.code = err && err.code;
+        GEO.status = (err && err.code === 1) ? "denied" : "error";
+        afterGeo();
+      }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 120000 });
+    } catch (e) {
+      GEO.status = "error"; afterGeo();
+    }
+  }
+
+  function afterGeo() {
+    if (S.view === "taxi" || S.view === "loc" || S.view === "hospital") render(true);
+  }
+
+  function addrFromOsm(a, disp) {
+    a = a || {};
+    var city = a.city || a.state || a.province || "";
+    var gu = a.borough || a.county || a.city_district || "";
+    var dong = a.quarter || a.suburb || a.neighbourhood || a.village || a.town || "";
+    var road = a.road || "";
+    var num = a.house_number || "";
+    var s = "";
+    if (road) {
+      s = [city, gu, road + (num ? " " + num : "")].filter(Boolean).join(" ");
+      if (dong) s += " (" + dong + ")";
+    } else if (dong) {
+      s = [city, gu, dong].filter(Boolean).join(" ") || disp || "";
+    } else if (disp) {
+      s = String(disp);
+    }
+    return s;
+  }
+
+  /* OpenStreetMap Nominatim 역지오코딩 — 인터넷이 안 되면 조용히 좌표만 씁니다 */
+  function reverseGeo(lat, lng) {
+    var lat0 = lat, lng0 = lng;
+    try {
+      var ctl = new AbortController();
+      var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 6500);
+      fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ko&zoom=18&lat=" +
+            lat.toFixed(6) + "&lon=" + lng.toFixed(6), { signal: ctl.signal, headers: { "Accept": "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (j) {
+          clearTimeout(timer);
+          if (GEO.lat !== lat0 || GEO.lng !== lng0 || GEO.status !== "ok") return;
+          var s = addrFromOsm(j && j.address, j && j.display_name);
+          if (s) { GEO.addr = s; afterGeo(); }
+        })
+        .catch(function () { clearTimeout(timer); });
+    } catch (e) { /* 아주 오래된 브라우저면 좌표만 표시 */ }
+  }
+
+  function geoWhereText() {
+    if (GEO.status === "ok") {
+      return GEO.addr || ("위도 " + GEO.lat.toFixed(4) + ", 경도 " + GEO.lng.toFixed(4));
+    }
+    return "";
+  }
+  function geoMapLink() {
+    if (GEO.lat == null) return "";
+    return "https://www.openstreetmap.org/?mlat=" + GEO.lat.toFixed(6) + "&mlon=" + GEO.lng.toFixed(6) +
+           "#map=17/" + GEO.lat.toFixed(6) + "/" + GEO.lng.toFixed(6);
+  }
+
+  function geoCard(label) {
+    if (GEO.status === "loading" || GEO.status === "idle") {
+      return '<div class="statuscard" id="geoCard"><div class="k">' + label + '</div>' +
+        '<div class="st">📍 위치를 찾고 있습니다…</div>' +
+        '<div class="hint">잠시만 기다려 주세요. 실내이면 조금 더 걸릴 수 있습니다.</div></div>';
+    }
+    if (GEO.status === "ok") {
+      var s = '<div class="statuscard ok" id="geoCard"><div class="k">' + label + '</div>';
+      if (GEO.addr) {
+        s += '<div class="bigaddr">' + esc(GEO.addr) + '</div>' +
+             '<div class="coords">위도 ' + GEO.lat.toFixed(4) + ', 경도 ' + GEO.lng.toFixed(4) + '</div>';
+      } else {
+        s += '<div class="bigaddr">위도 ' + GEO.lat.toFixed(4) + ', 경도 ' + GEO.lng.toFixed(4) + '</div>' +
+             '<div class="hint">주소를 찾지 못해 좌표로 알려 드립니다. 상담원에게 지금 계신 곳 이름도 말씀해 주세요.</div>';
+      }
+      s += '<div class="row2" style="margin-top:.5rem">' +
+           '<a class="btn sm ghost" href="' + esc(geoMapLink()) + '" target="_blank" rel="noopener">🗺 지도에서 보기</a>' +
+           '<button class="btn sm ghost" type="button" data-act="geo-retry">🔄 다시 찾기</button></div></div>';
+      return s;
+    }
+    if (GEO.status === "denied") {
+      return '<div class="statuscard bad" id="geoCard"><div class="k">' + label + '</div>' +
+        '<div class="st">📍 위치를 찾을 수 없습니다</div>' +
+        '<div class="hint">휴대폰 위쪽 알림창을 내려 <b>위치</b>를 켜고, 아래 <b>다시 찾기</b>를 눌러 주세요. ' +
+        '그래도 안 되면 상담원에게 지금 계신 곳 이름(예: ○○동 ○○앞)을 말씀하세요.</div>' +
+        '<button class="btn sm solid" type="button" data-act="geo-retry">🔄 다시 찾기</button></div>';
+    }
+    return '<div class="statuscard bad" id="geoCard"><div class="k">' + label + '</div>' +
+      '<div class="st">📍 위치를 찾지 못했습니다</div>' +
+      '<div class="hint">잠시 후 <b>다시 찾기</b>를 눌러 주세요. 급하면 상담원에게 지금 계신 곳 이름을 말씀하세요.</div>' +
+      '<button class="btn sm solid" type="button" data-act="geo-retry">🔄 다시 찾기</button></div>';
+  }
+
+  /* ───────────── 2. 택시 부르기 ───────────── */
+  var KAKAO_T = "https://service.kakaomobility.com/launch/kakaot/?type=taxi";
+
+  function viewTaxi() {
+    var h = '<h2 class="lead">🚕 택시 부르기</h2>';
+    h += geoCard("① 지금 내 위치");
+
+    h += '<h3 class="sec">② 어디로 가세요? (눌러서 고르세요)</h3><div class="stack" role="group" aria-label="저장된 목적지">';
+    for (var i = 0; i < data.destinations.length; i++) {
+      var d = data.destinations[i];
+      var pressed = (S.dest === i);
+      h += '<button class="dest" type="button" data-dest="' + i + '" aria-pressed="' + pressed + '">' +
+        '<span class="dn">' + (pressed ? "✅ " : "") + esc((d.name || "").trim() || ("목적지 " + (i + 1))) + '</span>' +
+        '<span class="da">' + esc((d.addr || "").trim() || "주소는 자녀 설정에서 넣을 수 있습니다") + '</span></button>';
+    }
+    h += '</div>';
+
+    var where = geoWhereText();
+    var dest = (S.dest != null) ? data.destinations[S.dest] : null;
+    var destTxt = dest ? ((dest.name || "").trim() + (dest.addr ? " · " + dest.addr : "")) : "";
+    h += '<div class="scriptcard" id="taxiScript">' +
+      '<div class="scripthead">☎ 상담원에게 그대로 읽으세요</div>' +
+      '<p class="line"><span class="k">지금 위치</span><b>' +
+        (where ? esc(where) : (GEO.status === "loading" || GEO.status === "idle" ? "위치를 찾는 중입니다" : "위치를 못 찾았어요 — 지금 계신 곳을 말씀하세요")) + '</b></p>' +
+      '<p class="line"><span class="k">가는 곳</span><b>' +
+        (destTxt ? esc(destTxt) : "위에서 목적지를 먼저 눌러 주세요") + '</b></p>' +
+      '</div>';
+
+    var ttel = digits(data.taxiTel);
+    h += '<div class="stack">';
+    if (ttel) {
+      h += '<a class="btn tel amber" data-taxi-call href="tel:' + esc(ttel) + '">🚕 ' + esc(data.taxiName || "콜택시") + ' 전화 (' + esc(data.taxiTel) + ')</a>';
+    } else {
+      h += '<button class="btn tel ghost" type="button" data-act="goto-settings">🚕 콜택시 번호 넣기 (자녀 설정)</button>';
+    }
+    h += '<a class="btn tel solid" href="tel:120">☎ 120 다산콜센터 전화</a>';
+    h += '<a class="btn tel yellow" data-kakao-t href="' + KAKAO_T + '" target="_blank" rel="noopener">🚕 카카오T 앱 열기</a>';
+    h += '</div>';
+
+    h += '<p class="foot">전화를 걸면 상담원이 위치와 가는 곳을 묻습니다 — 위 노란 칸을 그대로 읽어 주세요. ' +
+         '카카오T 앱이 없으면 설치 화면이 열립니다.</p>';
+    return h;
+  }
+
+  /* ───────────── 3. 키오스크 도우미 ───────────── */
+  var MENU = {
+    cafe: [
+      { n: "아메리카노", p: 4500 }, { n: "카페라떼", p: 5000 },
+      { n: "바닐라라떼", p: 5500 }, { n: "아이스티", p: 4500 },
+      { n: "자몽에이드", p: 5500 }, { n: "딸기라떼", p: 6000 },
+      { n: "크루아상", p: 4000 }, { n: "치즈케이크", p: 6500 }
+    ],
+    burger: [
+      { n: "불고기버거", p: 4500 }, { n: "치즈버거", p: 5500 },
+      { n: "새우버거", p: 6000 }, { n: "감자튀김", p: 2500 },
+      { n: "콜라", p: 2000 }, { n: "치킨너겟", p: 3500 }
+    ]
+  };
+  var STEP_LABEL = {
+    cafe: ["매장·포장", "음료 고르기", "온도·크기", "주문 확인", "카드 결제", "끝"],
+    burger: ["매장·포장", "세트·단품", "메뉴 고르기", "주문 확인", "카드 결제", "끝"]
+  };
+  /* 병원·주민센터: 화면 그림을 보고 한 단계씩 누르는 가이드 */
+  var GUIDES = {
+    hospital: {
+      name: "🏥 병원 무인 접수기",
+      steps: [
+        { scr: "무인 접수기 첫 화면", ask: "'외래 접수'를 누르세요",
+          opts: [{ t: "외래 접수", ok: true }, { t: "입원 수속" }, { t: "진료비 납부" }],
+          tip: "글자가 헷갈리면 직원을 불러 주세요." },
+        { scr: "어느 과에서 진료받으셨나요?", ask: "다니시는 과를 누르세요 (예: 내과)",
+          opts: [{ t: "내과", ok: true }, { t: "정형외과", ok: true }, { t: "이비인후과", ok: true }],
+          tip: "목록에 없으면 '직원 호출' 또는 '기타'를 누르세요." },
+        { scr: "접수증을 받으세요", ask: "화면 아래 '접수증 출력'을 누르세요",
+          opts: [{ t: "접수증 출력", ok: true }, { t: "처음으로" }],
+          tip: "접수증을 들고 대기실에서 이름을 부를 때까지 기다립니다." }
+      ],
+      done: "접수가 끝났습니다. 접수증을 챙기고 대기실에서 이름을 부를 때까지 기다리세요."
+    },
+    jumin: {
+      name: "🏛️ 주민센터 무인민원발급기",
+      steps: [
+        { scr: "무인민원발급기 첫 화면", ask: "'무인민원발급' 또는 '증명서 발급'을 누르세요",
+          opts: [{ t: "무인민원발급", ok: true }, { t: "번호표 뽑기" }, { t: "교통카드 충전" }],
+          tip: "어려우면 창구 직원에게 물어봐도 됩니다." },
+        { scr: "어떤 서류가 필요하세요?", ask: "원하는 서류를 누르세요 (예: 주민등록 등본)",
+          opts: [{ t: "주민등록 등본", ok: true }, { t: "인감증명서", ok: true }, { t: "가족관계증명서", ok: true }],
+          tip: "글자를 잘 모르겠으면 직원에게 말하세요." },
+        { scr: "본인 확인", ask: "주민등록증을 넣거나 지문을 찍으세요",
+          opts: [{ t: "주민등록증 넣기", ok: true }, { t: "지문 찍기", ok: true }],
+          tip: "신분증이 없으면 창구에서 발급받으세요." },
+        { scr: "수수료를 넣어 주세요", ask: "현금 또는 카드로 수수료를 넣으세요",
+          opts: [{ t: "현금 넣기", ok: true }, { t: "카드 넣기", ok: true }],
+          tip: "거스름돈을 꼭 챙기세요." }
+      ],
+      done: "서류와 영수증을 잊지 말고 챙기세요."
+    }
+  };
+
+  function kioskStart(mode) {
+    S.kiosk = {
+      mode: mode, step: 1, place: "", set: "", cart: [],
+      pick: null, temp: "", size: "", orderNo: Math.floor(Math.random() * 89) + 11
+    };
+  }
+  function cartTotal() { return S.kiosk.cart.reduce(function (a, c) { return a + c.p * c.q; }, 0); }
+  function cartCount() { return S.kiosk.cart.reduce(function (a, c) { return a + c.q; }, 0); }
+
+  function viewKiosk() {
+    var k = S.kiosk;
+    if (!k) {
+      return '<h2 class="lead">🖥️ 키오스크 도우미</h2>' +
+        '<div class="warncard">연습용입니다. 실제로 주문되거나 돈이 나가지 않습니다. 몇 번이든 다시 해 보세요.</div>' +
+        '<div class="row2">' +
+        '<button class="kmenu" type="button" data-act="start-cafe"><span class="ico" aria-hidden="true">☕</span><span>카페<br>주문기</span></button>' +
+        '<button class="kmenu" type="button" data-act="start-burger"><span class="ico" aria-hidden="true">🍔</span><span>햄버거<br>주문기</span></button>' +
+        '<button class="kmenu" type="button" data-act="start-hospital"><span class="ico" aria-hidden="true">🏥</span><span>병원<br>접수기</span></button>' +
+        '<button class="kmenu" type="button" data-act="start-jumin"><span class="ico" aria-hidden="true">🏛️</span><span>주민센터<br>무인발급기</span></button>' +
+        '</div>' +
+        '<p class="hint">화면에 나오는 큰 버튼을 누르면 다음 단계로 넘어갑니다. 실제 가게·병원 기기와 버튼 이름이 조금 다를 수 있습니다.</p>';
+    }
+    if (k.guide) return viewGuide();
+
+    var body = "";
+    var steps = STEP_LABEL[k.mode];
+    var bar = '<div class="steps" aria-hidden="true">';
+    for (var i = 1; i <= 6; i++) bar += '<span class="' + (i <= k.step ? "on" : "") + '"></span>';
+    bar += "</div>";
+
+    if (k.step === 1) {
+      body =
+        '<div class="stepnum">1단계 · ' + steps[0] + '</div>' +
+        '<div class="kiosk"><div class="screen-title">드시고 가시나요?</div>' +
+        '<button class="option" type="button" data-act="place" data-v="매장">🍽️ 매장에서 먹기</button>' +
+        '<button class="option" type="button" data-act="place" data-v="포장">🛍️ 포장해서 가져가기</button>' +
+        '</div>';
+    } else if (k.step === 2 && k.mode === "burger") {
+      body =
+        '<div class="stepnum">2단계 · ' + steps[1] + '</div>' +
+        '<div class="kiosk"><div class="screen-title">세트로 드릴까요?</div>' +
+        '<button class="option" type="button" data-act="set" data-v="세트">세트 (감자튀김 + 음료)</button>' +
+        '<button class="option" type="button" data-act="set" data-v="단품">단품</button>' +
+        '</div>';
+    } else if ((k.step === 2 && k.mode === "cafe") || (k.step === 3 && k.mode === "burger")) {
+      var menu = MENU[k.mode], rows = "";
+      for (var mi = 0; mi < menu.length; mi++) {
+        (function (idx) {
+          var m = menu[idx];
+          var q = 0;
+          k.cart.forEach(function (c) { if (c.idx === idx) q = c.q; });
+          var isSet = (k.mode === "burger" && k.set === "세트" && idx < 3);
+          var price = m.p + (isSet ? 2500 : 0);
+          rows += '<button class="option" type="button" data-act="pick" data-i="' + idx + '">' +
+            '<span class="nm">' + esc(m.n) + (isSet ? " (세트)" : "") + '</span>' +
+            '<span class="' + (q ? "qty" : "price") + '">' + (q ? q + "개 담김" : won(price)) + '</span></button>';
+        })(mi);
+      }
+      body =
+        '<div class="stepnum">' + k.step + '단계 · ' + steps[k.step - 1] + '</div>' +
+        '<div class="kiosk"><div class="screen-title">' +
+        (k.mode === "cafe" ? "마시고 싶은 것을 누르세요" : "메뉴를 누르세요") + '</div>' + rows + '</div>';
+    } else if (k.step === 3 && k.mode === "cafe") {
+      var p = MENU.cafe[k.pick.i];
+      body =
+        '<div class="stepnum">3단계 · ' + steps[2] + '</div>' +
+        '<div class="kiosk"><div class="screen-title">' + esc(p.n) + " · " + won(p.p) + '</div>' +
+        '<button class="option" type="button" data-act="temp" data-v="HOT">HOT 뜨거운 것</button>' +
+        '<button class="option" type="button" data-act="temp" data-v="ICE">ICE 차가운 것</button>' +
+        '<button class="option" type="button" data-act="size" data-v="레귤러">레귤러</button>' +
+        '<button class="option" type="button" data-act="size" data-v="라지">라지 (+500원)</button>' +
+        '<div class="row2" style="margin-top:.5rem"><button class="btn ghost" type="button" data-act="to-menu">← 메뉴로</button>' +
+        '<button class="btn yellow" type="button" data-act="add">담기</button></div>' +
+        '</div>' +
+        '<p class="hint">고른 것: ' + (k.temp || "온도?") + " · " + (k.size || "크기?") + '</p>';
+    } else if (k.step === 4) {
+      var list = "";
+      if (!k.cart.length) {
+        body = '<div class="warncard">담긴 것이 없습니다. 메뉴에서 먼저 골라 주세요.</div>';
+      }
+      k.cart.forEach(function (c) {
+        list += '<div class="option" style="cursor:default"><span class="nm">' + esc(c.name) +
+          '<small style="display:block;font-weight:700;color:#5A6068;font-size:.8rem">' + esc(c.opts || "") + '</small></span>' +
+          '<span class="qty">' + c.q + "개 · " + won(c.p * c.q) + '</span></div>';
+      });
+      if (k.cart.length) {
+        body =
+          '<div class="stepnum">4단계 · ' + steps[3] + '</div>' +
+          '<div class="kiosk"><div class="screen-title">주문 내역을 확인하세요</div>' + list +
+          '<div class="cartbar">모두 <span style="font-size:1.1rem">' + won(cartTotal()) + '</span></div></div>';
+      }
+    } else if (k.step === 5) {
+      body =
+        '<div class="stepnum">5단계 · ' + steps[4] + '</div>' +
+        '<div class="kiosk"><div class="screen-title">카드를 넣어 주세요</div>' +
+        '<div class="cardslot"><p style="margin:.2rem 0;font-weight:800">카드 넣는 곳에 불이 들어옵니다</p>' +
+        '<div class="slot"></div><div class="card"></div>' +
+        '<p style="margin:.65rem 0 .1rem;font-size:.9rem">끝까지 넣거나, 위에 살짝 대세요</p></div>' +
+        '<div class="cartbar">결제 금액 <span style="font-size:1.1rem">' + won(cartTotal()) + '</span></div></div>';
+    } else {
+      body =
+        '<div class="stepnum">6단계 · 끝</div>' +
+        '<div class="receipt"><p>주문이 끝났습니다. 이 번호를 기다리세요.</p>' +
+        '<p class="num">' + k.orderNo + '번</p>' +
+        '<p>영수증도 꼭 챙기세요.</p></div>';
+    }
+
+    var acts = "";
+    if (k.step === 4) {
+      acts = '<div class="row2" style="margin-top:.6rem"><button class="btn ghost" type="button" data-act="back">← 이전</button>' +
+        '<button class="btn solid" type="button" data-act="pay">결제하기</button></div>';
+    } else if (k.step === 5) {
+      acts = '<div class="row2" style="margin-top:.6rem"><button class="btn ghost" type="button" data-act="back">← 이전</button>' +
+        '<button class="btn yellow" type="button" data-act="paid">카드를 넣었습니다</button></div>';
+    } else if (k.step === 6) {
+      acts = '<div class="stack" style="margin-top:.6rem"><button class="btn solid" type="button" data-act="restart">처음부터 다시 연습</button>' +
+        '<button class="btn ghost" type="button" data-act="kiosk-home">그만하기</button></div>';
+    } else {
+      acts = '<div class="stack" style="margin-top:.6rem"><button class="btn ghost" type="button" data-act="kiosk-home">그만하기</button></div>';
+    }
+    var cart = "";
+    if (k.cart.length && k.step <= 3) {
+      cart = '<div class="cartbar">담은 것 ' + cartCount() + '개 · ' + won(cartTotal()) +
+        '<button class="btn yellow" type="button" data-act="review">주문 확인</button></div>';
+    }
+    return '<h2 class="lead">' + (k.mode === "cafe" ? "☕ 카페" : "🍔 햄버거 가게") + ' 연습 · ' + steps[Math.min(k.step, 6) - 1] + '</h2>' +
+      bar + body + cart + acts +
+      '<p class="foot">연습용 화면입니다. 실제 주문·결제와 관계없습니다.</p>';
+  }
+
+  function viewGuide() {
+    var k = S.kiosk, g = GUIDES[k.guide], total = g.steps.length;
+    var bar = '<div class="steps" aria-hidden="true">';
+    for (var i = 0; i < total; i++) bar += '<span class="' + (i <= k.step ? "on" : "") + '"></span>';
+    bar += "</div>";
+    if (k.step >= total) {
+      return '<h2 class="lead">' + g.name + '</h2>' + bar +
+        '<div class="receipt"><p>' + esc(g.done) + '</p></div>' +
+        '<div class="stack" style="margin-top:.7rem">' +
+        '<button class="btn solid" type="button" data-act="guide-restart">처음부터 다시 연습</button>' +
+        '<button class="btn ghost" type="button" data-act="kiosk-home">그만하기</button></div>' +
+        '<p class="foot">연습용 화면입니다. 실제 기기와 버튼 이름이 조금 다를 수 있습니다.</p>';
+    }
+    var st = g.steps[k.step], opts = "";
+    for (var j = 0; j < st.opts.length; j++) {
+      opts += '<button class="option" type="button" data-act="guide-pick" data-i="' + j + '">' + esc(st.opts[j].t) + '</button>';
+    }
+    return '<h2 class="lead">' + g.name + '</h2>' + bar +
+      '<div class="stepnum">' + (k.step + 1) + '단계 / ' + total + '</div>' +
+      '<div class="kiosk"><div class="screen-title">' + esc(st.scr) + '</div>' + opts + '</div>' +
+      '<div class="warncard" style="margin-top:.55rem"><b>👉 ' + esc(st.ask) + '</b>' +
+      (st.tip ? '<br><span class="tip">' + esc(st.tip) + '</span>' : '') + '</div>' +
+      '<div class="stack"><button class="btn ghost" type="button" data-act="kiosk-home">그만하기</button></div>' +
+      '<p class="foot">연습용 화면입니다. 실제 기기와 버튼 이름이 조금 다를 수 있습니다.</p>';
+  }
+
+  function kioskAct(act, btn) {
+    var k = S.kiosk;
+    if (act === "start-cafe") { kioskStart("cafe"); render(); return; }
+    if (act === "start-burger") { kioskStart("burger"); render(); return; }
+    if (act === "start-hospital") { S.kiosk = { guide: "hospital", step: 0 }; render(); return; }
+    if (act === "start-jumin") { S.kiosk = { guide: "jumin", step: 0 }; render(); return; }
+    if (act === "kiosk-home") { S.kiosk = null; render(); return; }
+    if (act === "guide-restart") { S.kiosk = { guide: k.guide, step: 0 }; render(); return; }
+    if (!k) return;
+
+    if (act === "guide-pick") {
+      var g = GUIDES[k.guide];
+      var st = g.steps[k.step];
+      var idx = Number(btn.dataset.i);
+      if (st && st.opts[idx] && st.opts[idx].ok) { k.step += 1; render(); }
+      else { toast("화면 안내를 다시 보고 눌러 주세요"); }
+      return;
+    }
+    if (k.guide) return;
+
+    if (act === "restart") { kioskStart(k.mode); render(); return; }
+    if (act === "place") { k.place = btn.dataset.v; k.step = 2; say(k.place + "을 골랐습니다"); }
+    else if (act === "set") { k.set = btn.dataset.v; k.step = 3; }
+    else if (act === "pick") {
+      var i = Number(btn.dataset.i);
+      if (k.mode === "cafe") { k.pick = { i: i }; k.temp = ""; k.size = ""; k.step = 3; }
+      else {
+        var base = MENU.burger[i].p + (k.set === "세트" && i < 3 ? 2500 : 0);
+        var found = null;
+        k.cart.forEach(function (c) { if (c.idx === i) found = c; });
+        if (found) { found.q += 1; }
+        else {
+          k.cart.push({ idx: i, name: MENU.burger[i].n, opts: (k.set || "단품") + (k.set === "세트" && i < 3 ? " · 감자튀김 + 음료" : ""), p: base, q: 1 });
+        }
+        toast("담았습니다");
+      }
+    } else if (act === "temp") { k.temp = btn.dataset.v; }
+    else if (act === "size") { k.size = btn.dataset.v; }
+    else if (act === "to-menu") { k.pick = null; k.step = 2; }
+    else if (act === "add") {
+      if (!k.temp || !k.size) { toast("온도와 크기를 먼저 골라 주세요"); return; }
+      var m = MENU.cafe[k.pick.i];
+      var price = m.p + (k.size === "라지" ? 500 : 0);
+      var same = null;
+      k.cart.forEach(function (c) { if (c.idx === k.pick.i && c.opts === k.temp + " · " + k.size) same = c; });
+      if (same) same.q += 1;
+      else k.cart.push({ idx: k.pick.i, name: m.n, opts: k.temp + " · " + k.size, p: price, q: 1 });
+      k.pick = null; k.step = 2;
+      toast("담았습니다");
+    } else if (act === "review") { if (!k.cart.length) { toast("담긴 것이 없습니다"); return; } k.step = 4; }
+    else if (act === "back") { k.step = k.step === 4 ? (k.mode === "cafe" ? 2 : 3) : 4; }
+    else if (act === "pay") { k.step = 5; }
+    else if (act === "paid") { k.step = 6; }
+    render();
+  }
+
+  /* ───────────── 4. 사기문자 확인 ───────────── */
+  var RULES = [
+    "모르는 번호가 보낸 <b>링크</b>는 누르지 않습니다.",
+    "<b>돈·비밀번호·인증번호</b>를 물으면 100% 사기입니다.",
+    "<b>급하다</b>고 하면 더 사기입니다. (오늘 안에, 30분 안에)",
+    "검찰·경찰·금감원·국세청은 <b>문자로 링크를 보내지 않습니다.</b>",
+    "가족이 보낸 것 같으면 <b>원래 번호로 직접</b> 전화해 확인합니다."
+  ];
+  var CASES = [
+    {
+      id: "parcel", ico: "📦", title: "택배 주소지 오류",
+      sms: "[CJ대한통운] 고객님 택배가 주소지 오류로 반송 예정입니다. 주소 확인 ▶ (가짜 인터넷 주소)",
+      why: ["택배사는 문자로 링크를 보내 주소를 다시 묻지 않습니다.",
+            "링크를 누르면 가짜 앱이 깔려 문자·연락처를 빼 갑니다.",
+            "'반송'이라는 말로 급하게 만듭니다."],
+      todo: ["문자를 지웁니다. 링크는 누르지 않습니다.",
+             "택배가 궁금하면 택배사 앱에서 운송장 번호로 직접 조회합니다.",
+             "모르는 앱이 깔렸으면 바로 지웁니다."]
+    },
+    {
+      id: "child", ico: "👤", title: "자녀 사칭 액정 파손",
+      sms: "엄마 나 폰 액정 깨져서 이 번호로 연락해. 급하게 30만원만 보내줄 수 있어? (계좌번호…)",
+      why: ["자녀는 새 번호로 갑자기 돈을 부탁하지 않습니다.",
+            "'급하다'는 말로 확인할 시간을 없앱니다.",
+            "계좌 예금주가 자녀 이름과 다르면 100% 사기입니다."],
+      todo: ["원래 알고 있던 자녀 번호로 직접 전화합니다.",
+             "받지 않으면 다른 가족에게 확인합니다.",
+             "돈은 보내지 않습니다."]
+    },
+    {
+      id: "gov", ico: "⚖️", title: "검찰·금감원 출석 요구",
+      sms: "[서울중앙지검] 귀하의 계좌가 보이스피싱에 연루되었습니다. 담당 검사 02-000-0000 로 연락 바랍니다.",
+      why: ["검찰·경찰·금감원은 문자로 출석을 요구하지 않습니다.",
+            "'계좌가 범죄에 쓰였다'며 돈을 '안전계좌'로 옮기라고 합니다.",
+            "그 안전계좌가 사기꾼 계좌입니다."],
+      todo: ["전화를 끊습니다.", "112에 전화해 확인합니다.",
+             "어떤 경우에도 돈을 옮기지 않습니다."]
+    },
+    {
+      id: "refund", ico: "💸", title: "정부지원금·환급금",
+      sms: "[정부24] 미수령 환급금 28만원이 있습니다. 카드 정보 입력 후 신청하세요 ▶ (가짜 인터넷 주소)",
+      why: ["환급금은 링크로 카드 정보를 받지 않습니다.",
+            "카드 번호·비밀번호를 넣으면 그대로 결제됩니다.",
+            "정부 안내는 정부24 앱에서 직접 확인합니다."],
+      todo: ["링크를 누르지 않습니다.",
+             "정부24 앱이나 주민센터에서 직접 확인합니다.",
+             "카드 정보를 넣었다면 카드사에 바로 전화해 정지합니다."]
+    },
+    {
+      id: "loan", ico: "🏦", title: "대출 한도 승인",
+      sms: "고객님 대출 한도 3,000만원 승인되었습니다. 수수료 5만원 입금 후 바로 실행됩니다.",
+      why: ["정식 금융사는 대출 전에 돈을 먼저 받지 않습니다.",
+            "'먼저 입금'은 100% 사기입니다.",
+            "등록되지 않은 업체인 경우가 많습니다."],
+      todo: ["입금하지 않습니다.",
+             "1332(금융감독원)에 등록 업체인지 확인합니다.",
+             "급전이 필요하면 은행 창구에 직접 갑니다."]
+    },
+    {
+      id: "link", ico: "🔗", title: "모르는 링크·청첩장",
+      sms: "[청첩장] 모바일 청첩장이 도착했습니다 ▶ (가짜 인터넷 주소)  발신 010-0000-0000",
+      why: ["모르는 사람이 보낸 링크는 청첩장·부고·택배로 위장합니다.",
+            "누르면 주소록으로 같은 문자가 퍼집니다.",
+            "앱 설치를 요구하면 그때부터 폰이 감시됩니다."],
+      todo: ["누르지 말고 지웁니다.",
+             "이미 눌렀다면 비행기 모드로 바꾸고 118에 신고합니다.",
+             "가족에게 '내 번호로 온 링크 누르지 마' 알립니다."]
+    }
+  ];
+
+  function viewScam() {
+    if (S.scamId) {
+      var c = CASES.filter(function (x) { return x.id === S.scamId; })[0];
+      if (!c) { S.scamId = null; return viewScam(); }
+      return '<div class="detail-head"><span style="font-size:1.5rem" aria-hidden="true">' + c.ico + '</span>' +
+        '<span class="t">' + esc(c.title) + '</span></div>' +
+        '<span class="pill">이런 문자가 옵니다</span>' +
+        '<div class="sms">' + esc(c.sms) + '</div>' +
+        '<h3 class="sec">왜 사기인가요</h3><ul class="why">' +
+        c.why.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" +
+        '<h3 class="sec">지금 할 일</h3><ol class="todo">' +
+        c.todo.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ol>" +
+        '<div class="stack" style="margin-top:.6rem"><a class="btn tel red" href="tel:112">🚓 112 경찰 신고</a>' +
+        '<a class="btn tel solid" href="tel:1332">☎ 1332 금융감독원</a>' +
+        '<button class="btn ghost" type="button" data-act="scam-back">← 다른 문자 보기</button></div>';
+    }
+    var h = '<h2 class="lead">🚨 사기문자 확인</h2>' +
+      '<div class="warncard">누르기 전에 3초만 멈추세요. 돈을 보내면 돌아오지 않습니다.</div>' +
+      '<h3 class="sec">3초 판별 5가지</h3><ol class="todo">' +
+      RULES.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ol>" +
+      '<h3 class="sec">이런 문자가 왔나요? (눌러서 확인)</h3>';
+    CASES.forEach(function (c) {
+      h += '<button class="case" type="button" data-act="scam-open" data-id="' + c.id + '">' +
+        '<span class="ico" aria-hidden="true">' + c.ico + '</span>' + esc(c.title) + '</button>';
+    });
+    h += '<div class="stack" style="margin-top:.6rem"><a class="btn tel red" href="tel:112">🚓 112 경찰 신고</a>' +
+         '<a class="btn tel solid" href="tel:1332">☎ 1332 금융감독원</a></div>' +
+         '<p class="foot">전화번호·수법은 2026년 12월 기준입니다. 당했을 때는 은행 고객센터에 먼저 전화해 <b>지급정지</b>를 요청하세요.</p>';
+    return h;
+  }
+
+  /* ───────────── 5. 말로 문자·카톡 ───────────── */
+  function talkRecipient() {
+    var i = S.talk.to;
+    if (i == null || !data.contacts[i]) return null;
+    if (!digits(data.contacts[i].tel)) return null;
+    return { idx: i, name: (data.contacts[i].name || "").trim() || ("연락처 " + (i + 1)),
+             tel: data.contacts[i].tel, num: digits(data.contacts[i].tel) };
+  }
+  function talkSmsHref() {
+    var r = talkRecipient();
+    var msg = (S.talk.msg || "").trim();
+    if (!r || !msg) return "";
+    return smsHref(r.num, msg);
+  }
+  /* "큰아들" → "큰아들에게" (음성비서 따라 읽기 문장용) */
+  function withTo(name) {
+    var n = String(name || "").trim();
+    if (!n) return "가족에게";
+    if (/(에게|께)$/.test(n)) return n;
+    return n + "에게";
+  }
+
+  function viewTalk() {
+    var t = S.talk;
+    var rec = talkRecipient();
+    var h = '<h2 class="lead">💬 말로 문자·카톡</h2>';
+
+    h += '<h3 class="sec">① 누구에게 보낼까요?</h3><div class="persongrid" role="group" aria-label="받는 사람">';
+    var any = false;
+    for (var i = 0; i < data.contacts.length; i++) {
+      var c = data.contacts[i];
+      var num = digits(c.tel);
+      if (!num) continue;
+      any = true;
+      var nm = (c.name || "").trim() || ("연락처 " + (i + 1));
+      var on = (t.to === i);
+      h += '<button class="person" type="button" data-to="' + i + '" aria-pressed="' + on + '">' +
+        '<span class="ptop"><span class="ico" aria-hidden="true">' + icoFor(c.name) + '</span>' +
+        '<span class="nm">' + esc(nm) + '</span>' +
+        '<span class="go" aria-hidden="true">' + (on ? "✓" : "") + '</span></span>' +
+        '<span class="no">' + esc(c.tel) + '</span></button>';
+    }
+    h += '</div>';
+    if (!any) {
+      h += '<div class="warncard">저장된 가족 번호가 없습니다. 먼저 <b>⚙ 자녀 설정</b>에서 번호를 넣어 주세요.</div>' +
+        '<div class="stack"><button class="btn solid" type="button" data-act="goto-settings">⚙ 자녀 설정에서 번호 넣기</button></div>';
+    }
+
+    /* 빅스비·구글·시리 따라 읽기 안내 — 고른 가족 이름에 맞춰 자동으로 바뀝니다 */
+    if (rec) {
+      h += '<div class="voiceguide" id="voiceGuide">' +
+        '<div class="vg-h">🎤 휴대폰 음성비서(빅스비·구글·시리)로도 보낼 수 있어요</div>' +
+        '<div class="vg-big">휴대폰 옆 전원 버튼을 2초 꾹 누르고 그대로 말하세요:</div>' +
+        '<div class="vg-say">“' + esc(withTo(rec.name)) + ' 카톡 보내줘”</div>' +
+        '<div class="vg-note">삼성(빅스비·구글) · 아이폰(시리) 모두 같은 방법 — 옆 전원 버튼을 길게 누른 뒤 말하면 됩니다.</div>' +
+        '</div>';
+    }
+
+    h += '<h3 class="sec">② 하고 싶은 말을 적어 주세요</h3>';
+    if (t.state === "listening") {
+      h += '<div class="micwrap"><div class="micbtn listening" id="talkMic" aria-label="듣고 있습니다"><span class="micico" aria-hidden="true">🎤</span></div>' +
+        '<div class="micstatus">듣고 있습니다… 말씀이 끝나면 글자로 적힙니다</div>' +
+        '<button class="btn ghost" type="button" data-act="talk-stop">■ 그만 듣기</button></div>';
+    } else {
+      h += '<div class="micwrap"><button class="micbtn" id="talkMic" type="button" data-act="talk-mic" aria-label="눌러서 말하기">' +
+        '<span class="micico" aria-hidden="true">🎤</span><span class="miclabel">눌러서 말하기</span></button>' +
+        '<div class="micstatus">' + (SR ? '예: “오늘 좀 늦어요” — 말하면 아래 칸에 적힙니다' : '이 브라우저는 말로 듣기가 안 됩니다. 아래 칸에 직접 써 주세요.') + '</div></div>';
+    }
+    if (t.err) h += '<div class="warncard" id="talkErr">' + esc(t.err) + '</div>';
+    h += '<div class="field"><label for="talkMsg">보낼 말 (직접 고쳐도 됩니다)</label>' +
+      '<textarea id="talkMsg" rows="3" placeholder="여기에 말한 내용이 적힙니다. 직접 써도 됩니다.">' + esc(t.msg) + '</textarea></div>';
+
+    var href = talkSmsHref();
+    var sendName = rec ? rec.name : "";
+    h += '<h3 class="sec">③ 보내기</h3>' +
+      '<div class="stack">' +
+      '<a id="smsSend" class="btn tel green' + (href ? '' : ' disabled') + '"' + (href ? ' href="' + esc(href) + '"' : ' aria-disabled="true"') + '>' +
+        (sendName ? '✉ ' + esc(sendName) + '님께 문자 보내기' : '✉ 문자 보내기') + '</a>' +
+      '<button id="kakaoSend" class="btn tel yellow' + (href ? '' : ' disabled') + '" type="button" data-act="kakao-copy"' + (href ? '' : ' disabled') + '>💬 카톡으로 보내기 (복사 후 카톡 열기)</button>' +
+      '</div>' +
+      '<div class="hint" id="talkHint">' + (!sendName ? "①에서 받는 사람을 먼저 눌러 주세요." : (href ? "" : "②에서 말하거나 써 주세요.")) + '</div>';
+
+    if (t.copied && rec && (t.msg || "").trim()) {
+      h += '<div class="guidebox" id="kakaoGuide">' +
+        '<div class="gh">✅ ' + esc(rec.name) + '님께 보낼 내용을 복사했습니다</div>' +
+        '<ol class="todo">' +
+        '<li>아래 <b>카카오톡 열기</b>를 누릅니다.</li>' +
+        '<li>카톡에서 <b>' + esc(rec.name) + '</b>님 대화방을 엽니다.</li>' +
+        '<li>입력칸을 <b>길게 눌러</b> → <b>붙여넣기</b>를 누릅니다.</li>' +
+        '<li>내용을 확인하고 <b>보내기</b>를 누릅니다.</li>' +
+        '</ol>' +
+        '<a class="btn tel yellow" id="kakaoOpen" href="kakaotalk://">💬 카카오톡 열기</a>' +
+        '</div>';
+    }
+    h += '<p class="foot">문자는 문자 앱이 열리면 <b>보내기</b>만 누르면 됩니다. 카톡은 내용을 복사해 두었으니 대화방 입력칸을 길게 눌러 붙여넣기만 하면 됩니다.</p>';
+    return h;
+  }
+
+  function updateTalkDom() {
+    var rec = talkRecipient();
+    var href = talkSmsHref();
+    var a = el("smsSend"), b = el("kakaoSend"), hint = el("talkHint");
+    if (a) {
+      if (href) { a.setAttribute("href", href); a.classList.remove("disabled"); }
+      else { a.removeAttribute("href"); a.classList.add("disabled"); }
+    }
+    if (b) {
+      if (href) { b.disabled = false; b.classList.remove("disabled"); }
+      else { b.disabled = true; b.classList.add("disabled"); }
+    }
+    if (hint) {
+      hint.textContent = !rec ? "①에서 받는 사람을 먼저 눌러 주세요." : (href ? "" : "②에서 말하거나 써 주세요.");
+      hint.style.display = hint.textContent ? "" : "none";
+    }
+    var g = el("kakaoGuide"); if (g) g.style.display = "none";
+  }
+
+  function copyText(txt, cb) {
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = txt; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        cb(!!ok);
+      } catch (e) { cb(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(txt).then(function () { cb(true); }, fallback);
+      } catch (e) { fallback(); }
+    } else fallback();
+  }
+
+  function speechErrText(code) {
+    if (code === "not-allowed" || code === "service-not-allowed") return "마이크 권한이 막혀 있습니다. 주소창의 자물쇠에서 마이크를 허용하시거나, 아래 버튼·입력칸을 눌러 주세요.";
+    if (code === "no-speech") return "소리가 안 들렸어요. 다시 눌러서 말씀해 주세요.";
+    if (code === "network") return "음성 인식 서버에 연결하지 못했어요. 아래 버튼이나 입력칸을 눌러 주세요.";
+    return "잘 듣지 못했어요. 다시 눌러서 말씀해 주세요.";
+  }
+
+  function talkListen() {
+    if (!SR) { S.talk.err = "이 휴대폰 브라우저에서는 말로 듣기를 쓸 수 없습니다. 아래 칸에 직접 써 주세요."; render(true); return; }
+    if (S.talk.state === "listening") return;
+    try {
+      var rec = new SR();
+      rec.lang = "ko-KR"; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+      TALK_REC = rec;
+      S.talk.state = "listening"; S.talk.err = ""; S.talk.copied = false;
+      rec.onresult = function (ev) {
+        if (TALK_REC !== rec) return;
+        var txt = "";
+        try { txt = String(ev.results[0][0].transcript || "").trim(); } catch (e) {}
+        TALK_REC = null; S.talk.state = "idle";
+        if (txt) {
+          var cur = (S.talk.msg || "").replace(/\s+$/g, "");
+          S.talk.msg = cur ? cur + " " + txt : txt;
+          S.talk.err = "";
+          render(true);
+          toast("말한 내용을 적었습니다");
+        } else {
+          S.talk.err = "소리가 안 들렸어요. 다시 눌러 말씀해 주세요.";
+          render(true);
+        }
+      };
+      rec.onerror = function (ev) {
+        if (TALK_REC !== rec) return;
+        TALK_REC = null; S.talk.state = "idle";
+        S.talk.err = speechErrText(ev && ev.error);
+        render(true);
+      };
+      rec.onend = function () {
+        if (TALK_REC !== rec) return;
+        if (S.talk.state === "listening") { TALK_REC = null; S.talk.state = "idle"; render(true); }
+      };
+      rec.start();
+      render(true);
+    } catch (e) {
+      TALK_REC = null; S.talk.state = "idle";
+      S.talk.err = "말로 듣기를 시작하지 못했어요. 아래 칸에 직접 써 주세요.";
+      render(true);
+    }
+  }
+  function talkStop() {
+    try { if (TALK_REC) TALK_REC.stop(); } catch (e) {}
+    TALK_REC = null; S.talk.state = "idle"; render(true);
+  }
+
+  /* ───────────── 6. 유튜브 말로 보기 ───────────── */
+  var YT_QUICK = ["이미자 노래", "트로트 메들리", "오늘 뉴스", "건강 체조"];
+
+  function ytUrl(q) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); }
+
+  /* 말 끝의 부탁하는 말을 떼고 검색어만 남깁니다: "이미자 노래 틀어줘" → "이미자 노래" */
+  function cleanQuery(text) {
+    var raw = String(text || "").replace(/\s+/g, " ").trim();
+    var s = raw.replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, "");
+    var tails = ["틀어주세요", "틀어줘요", "틀어줘", "틀어 줘", "틀어", "보여주세요", "보여줘요", "보여줘", "보여 줘", "보여",
+                 "찾아주세요", "찾아줘요", "찾아줘", "찾아 줘", "찾아", "검색해주세요", "검색해줘요", "검색해줘", "검색해 줘", "검색해",
+                 "들려주세요", "들려줘요", "들려줘", "들려 줘", "해주세요", "해줘요", "해줘", "해 줘", "주세요", "줘요", "줘", "좀"];
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (var i = 0; i < tails.length; i++) {
+        var t = tails[i];
+        if (s.length > t.length && s.slice(-t.length) === t) {
+          s = s.slice(0, -t.length).replace(/[\s,]+$/g, "");
+          changed = true;
+        }
+      }
+    }
+    s = s.replace(/^(유튜브에서|유튜브로|유튜브에|유튜브)\s*/g, "").trim();
+    s = s.replace(/^(좀|제발)\s+/g, "").trim();
+    return s || raw;
+  }
+
+  function viewYt() {
+    var y = S.yt;
+    var h = '<h2 class="lead">🎵 유튜브 말로 보기</h2>';
+    if (!SR) {
+      h += '<div class="warncard">이 휴대폰 브라우저에서는 <b>말로 듣기</b>가 안 됩니다. 아래 <b>자주 찾는 것</b>이나 <b>입력칸</b>을 눌러 주세요.</div>';
+    }
+    if (y.state === "listening") {
+      h += '<div class="micwrap"><div class="micbtn listening" id="ytMic" aria-label="듣고 있습니다"><span class="micico" aria-hidden="true">🎤</span></div>' +
+        '<div class="micstatus">듣고 있습니다… 말씀해 주세요</div>' +
+        '<button class="btn ghost" type="button" data-act="yt-stop">■ 그만 듣기</button></div>';
+    } else {
+      h += '<div class="micwrap"><button class="micbtn" id="ytMic" type="button" data-act="yt-mic" aria-label="눌러서 말하기">' +
+        '<span class="micico" aria-hidden="true">🎤</span><span class="miclabel">눌러서 말하기</span></button>' +
+        '<div class="micstatus">예: “이미자 노래 틀어줘”</div></div>';
+    }
+    if (y.err) h += '<div class="warncard" id="ytErr">' + esc(y.err) + '</div>';
+    if (y.text) {
+      h += '<div class="resultcard" id="ytResult"><div class="k">들은 말</div>' +
+        '<div class="raw">' + esc(y.text) + '</div>' +
+        '<div class="k">유튜브에서 찾을 말</div>' +
+        '<div class="q">' + esc(y.query) + '</div>' +
+        '<a class="btn tel red" id="ytGo" href="' + esc(ytUrl(y.query)) + '">▶ 유튜브에서 보기</a></div>';
+    }
+    h += '<h3 class="sec">자주 찾는 것 (누르면 바로 열립니다)</h3><div class="quickgrid">';
+    for (var i = 0; i < YT_QUICK.length; i++) {
+      h += '<a class="quick" data-quick="' + i + '" href="' + esc(ytUrl(YT_QUICK[i])) + '">' + esc(YT_QUICK[i]) + '</a>';
+    }
+    h += '</div>';
+    h += '<h3 class="sec">직접 써서 찾기</h3>' +
+      '<div class="field"><label for="ytInput">유튜브에서 보고 싶은 것</label>' +
+      '<input id="ytInput" type="text" autocomplete="off" placeholder="예: 이미자 노래" value="' + esc(y.typed) + '"></div>' +
+      '<div class="stack"><button class="btn tel solid" type="button" data-act="yt-go">▶ 유튜브에서 보기</button></div>';
+    h += '<p class="foot">말로 찾으면 유튜브 검색 화면이 바로 열립니다. 유튜브에서 뒤로 가기를 누르면 이 화면으로 돌아옵니다.</p>';
+    return h;
+  }
+
+  function ytListen() {
+    if (!SR) { S.yt.err = "이 휴대폰 브라우저에서는 말로 듣기를 쓸 수 없습니다. 아래 버튼이나 입력칸을 눌러 주세요."; render(true); return; }
+    if (S.yt.state === "listening") return;
+    try {
+      var rec = new SR();
+      rec.lang = "ko-KR"; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+      YT_REC = rec;
+      S.yt.state = "listening"; S.yt.err = ""; S.yt.text = ""; S.yt.query = "";
+      rec.onresult = function (ev) {
+        if (YT_REC !== rec) return;
+        var txt = "";
+        try { txt = String(ev.results[0][0].transcript || "").trim(); } catch (e) {}
+        YT_REC = null; S.yt.state = "idle";
+        var q = cleanQuery(txt);
+        if (q) {
+          S.yt.text = txt; S.yt.query = q;
+          render(true);
+          window.location.href = ytUrl(q);
+        } else {
+          S.yt.err = "무슨 말인지 잘 못 들었어요. 다시 말씀해 주세요.";
+          render(true);
+        }
+      };
+      rec.onerror = function (ev) {
+        if (YT_REC !== rec) return;
+        YT_REC = null; S.yt.state = "idle";
+        S.yt.err = speechErrText(ev && ev.error);
+        render(true);
+      };
+      rec.onend = function () {
+        if (YT_REC !== rec) return;
+        if (S.yt.state === "listening") { YT_REC = null; S.yt.state = "idle"; render(true); }
+      };
+      rec.start();
+      render(true);
+    } catch (e) {
+      YT_REC = null; S.yt.state = "idle";
+      S.yt.err = "말로 듣기를 시작하지 못했어요. 아래 버튼이나 입력칸을 눌러 주세요.";
+      render(true);
+    }
+  }
+  function ytStop() {
+    try { if (YT_REC) YT_REC.stop(); } catch (e) {}
+    YT_REC = null; S.yt.state = "idle"; render(true);
+  }
+
+  /* ───────────── 7. 내 위치 보내기 ───────────── */
+  function smsMessage() {
+    var where;
+    if (GEO.status === "ok") where = GEO.addr || ("위도 " + GEO.lat.toFixed(4) + ", 경도 " + GEO.lng.toFixed(4));
+    else if (GEO.status === "loading" || GEO.status === "idle") where = "위치를 찾는 중입니다";
+    else where = "위치를 찾지 못했어요";
+    var m = "[어르신 비서] 지금 위치: " + where;
+    if (GEO.status === "ok") m += " · 지도 https://maps.google.com/?q=" + GEO.lat.toFixed(5) + "," + GEO.lng.toFixed(5);
+    var memo = (S.locMemo || "").trim();
+    if (memo) m += " · 메모: " + memo;
+    return m;
+  }
+  function smsHref(num, msg) { return "sms:" + num + "?body=" + encodeURIComponent(msg); }
+
+  function viewLoc() {
+    var h = '<h2 class="lead">📍 내 위치 보내기</h2>';
+    h += geoCard("지금 내 위치");
+    var num = digits(data.smsTel);
+    var nm = (data.smsName || "").trim() || "가족";
+    var msg = smsMessage();
+    h += '<div class="field"><label for="locMemo">한 줄 메모 (안 써도 됩니다)</label>' +
+      '<input id="locMemo" type="text" autocomplete="off" placeholder="예: 지금 병원 앞이에요" value="' + esc(S.locMemo) + '"></div>';
+    h += '<div class="previewbox"><div class="k">문자에 들어갈 내용</div>' +
+      '<div id="smsPreview" class="previewtext">' + esc(msg) + '</div></div>';
+    if (num) {
+      h += '<div class="stack">' +
+        '<a id="smsLink" class="btn tel solid" data-sms-link href="' + esc(smsHref(num, msg)) + '">✉ ' + esc(nm) + '님께 문자 보내기 (' + esc(data.smsTel) + ')</a>' +
+        '<button class="btn ghost" type="button" data-act="geo-retry">🔄 내 위치 다시 찾기</button>' +
+        '<button class="btn ghost" type="button" data-act="goto-hospital">🏥 가까운 병원·약국 찾기</button></div>' +
+        '<p class="foot">문자 앱이 열리면 내용이 미리 적혀 있습니다. 초록색 <b>보내기</b> 버튼만 누르면 됩니다.</p>';
+    } else {
+      h += '<div class="warncard">문자 받을 가족 번호가 아직 없습니다. <b>⚙ 자녀 설정</b>에서 넣어 주세요.</div>' +
+        '<div class="stack">' +
+        '<button class="btn solid" type="button" data-act="goto-settings">⚙ 자녀 설정에서 번호 넣기</button>' +
+        '<button class="btn ghost" type="button" data-act="geo-retry">🔄 내 위치 다시 찾기</button>' +
+        '<button class="btn ghost" type="button" data-act="goto-hospital">🏥 가까운 병원·약국 찾기</button></div>';
+    }
+    return h;
+  }
+
+  /* ───────────── 8. 가까운 병원·약국 (내 위치 화면 안에서 엽니다) ───────────── */
+  function mapSearchHref(app, q) {
+    var e = encodeURIComponent(q);
+    if (app === "kakao") return "https://map.kakao.com/link/search/" + e;
+    return "https://map.naver.com/p/search/" + e;
+  }
+
+  function viewHospital() {
+    var app = S.mapApp || "naver";
+    var h = '<h2 class="lead">🏥 가까운 병원·약국</h2>';
+    if (GEO.status === "ok") {
+      h += '<div class="statuscard ok compact" id="geoCard"><div class="k">지금 내 위치</div>' +
+        '<div class="bigaddr">' + esc(GEO.addr || ("위도 " + GEO.lat.toFixed(4) + ", 경도 " + GEO.lng.toFixed(4))) + '</div></div>';
+    }
+    h += '<div class="field"><label>지도 앱 고르기</label><div class="seg" role="group" aria-label="지도 앱">' +
+      '<button type="button" data-act="map-app" data-v="naver" aria-pressed="' + (app === "naver") + '">네이버 지도</button>' +
+      '<button type="button" data-act="map-app" data-v="kakao" aria-pressed="' + (app === "kakao") + '">카카오맵</button>' +
+      '</div></div>';
+    var items = [
+      ["hospital", "🏥", "가까운 병원 찾기", "병원"],
+      ["pharmacy", "💊", "가까운 약국 찾기", "약국"],
+      ["emergency", "🚑", "응급실 찾기", "응급실"]
+    ];
+    h += '<div class="stack">';
+    items.forEach(function (it) {
+      h += '<a class="btn tel blue hosp-link" data-q="' + it[0] + '" href="' + esc(mapSearchHref(app, it[3])) + '" target="_blank" rel="noopener">' + it[1] + ' ' + it[2] + '</a>';
+    });
+    h += '</div>';
+    h += '<p class="hint">누르면 지도 앱(또는 지도 웹)이 열리고 지금 계신 곳 주변으로 검색합니다. 지도 앱에서 <b>위치 허용</b>을 눌러 주세요.</p>' +
+         '<p class="foot">병원·약국 운영 시간은 지도에 나오는 정보를 확인해 주세요. 위급하면 119에 먼저 전화하세요.</p>';
+    return h;
+  }
+
+  /* ───────────── 9. 긴급 119 · 112 (상단 긴급 바에서 엽니다) ───────────── */
+  function viewSos() {
+    if (S.sos) {
+      var n = S.sos;
+      var is119 = (n === "119");
+      return '<h2 class="lead">🆘 ' + n + '에 전화할까요?</h2>' +
+        '<div class="statuscard bad"><div class="bigaddr">' + (is119 ? "🚑 119 구급·화재 신고" : "🚓 112 경찰 신고") + '</div>' +
+        '<div class="hint">정말 급할 때만 누르세요. 장난전화는 처벌받을 수 있습니다.</div></div>' +
+        '<div class="stack" style="margin-top:.6rem">' +
+        '<a class="btn tel red" data-sos-call href="tel:' + n + '">📞 네, ' + n + '에 전화 걸기</a>' +
+        '<button class="btn ghost" type="button" data-act="sos-cancel">취소 (돌아가기)</button>' +
+        '</div>';
+    }
+    return '<h2 class="lead">🆘 긴급 119 · 112</h2>' +
+      '<div class="warncard">정말 급할 때만 누르세요. 한 번 더 확인한 뒤 전화가 걸립니다.</div>' +
+      '<div class="stack">' +
+      '<button class="btn tel red" type="button" data-sos="119">🚑 119 구급 · 화재</button>' +
+      '<button class="btn tel navy" type="button" data-sos="112">🚓 112 경찰 · 사기 신고</button>' +
+      '</div>' +
+      '<p class="hint">사기 문자를 받았을 때는 112 또는 금융감독원 1332에 전화하세요.</p>' +
+      '<div class="stack"><a class="btn ghost" href="tel:1332">☎ 1332 금융감독원</a></div>';
+  }
+
+  /* ───────────── 10. 자녀 설정 ───────────── */
+  function viewSettings() {
+    var sc = data.scale || 1;
+    var h = '<h2 class="lead">⚙ 자녀 설정</h2>' +
+      '<p class="hint">자녀가 넣어 주세요. 입력한 내용은 <b>이 휴대폰 안에만</b> 저장됩니다.</p>';
+
+    h += '<div class="setblock"><div class="sethead">글씨 크기</div><div class="seg" role="group" aria-label="글씨 크기">' +
+      '<button type="button" data-act="scale" data-v="1" aria-pressed="' + (sc === 1) + '">크게</button>' +
+      '<button type="button" data-act="scale" data-v="1.16" aria-pressed="' + (sc === 1.16) + '">아주 크게</button>' +
+      '<button type="button" data-act="scale" data-v="1.32" aria-pressed="' + (sc === 1.32) + '">왕크게</button>' +
+      '</div></div>';
+
+    h += '<div class="setblock"><div class="sethead">📞 전화 걸기 — 가족·병원·약국 (최대 6명)</div>';
+    for (var i = 0; i < N_CONTACT; i++) {
+      var c = data.contacts[i];
+      h += '<div class="pair">' +
+        '<input id="f-c-' + i + '-name" type="text" autocomplete="off" placeholder="이름' + (i === 0 ? " (예: 큰아들)" : "") + '" value="' + esc(c.name) + '" aria-label="연락처 ' + (i + 1) + ' 이름">' +
+        '<input id="f-c-' + i + '-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="전화번호" value="' + esc(c.tel) + '" aria-label="연락처 ' + (i + 1) + ' 전화번호">' +
+        '</div>';
+    }
+    h += '</div>';
+
+    h += '<div class="setblock"><div class="sethead">🚕 택시 목적지 (최대 4곳)</div>';
+    for (var j = 0; j < N_DEST; j++) {
+      var d = data.destinations[j];
+      h += '<div class="pair">' +
+        '<input id="f-d-' + j + '-name" type="text" autocomplete="off" placeholder="이름 (예: 집)" value="' + esc(d.name) + '" aria-label="목적지 ' + (j + 1) + ' 이름">' +
+        '<input id="f-d-' + j + '-addr" type="text" autocomplete="off" placeholder="주소" value="' + esc(d.addr) + '" aria-label="목적지 ' + (j + 1) + ' 주소">' +
+        '</div>';
+    }
+    h += '</div>';
+
+    h += '<div class="setblock"><div class="sethead">☎ 단골 콜택시</div><div class="pair">' +
+      '<input id="f-taxi-name" type="text" autocomplete="off" placeholder="예: 강서콜택시" value="' + esc(data.taxiName) + '" aria-label="콜택시 이름">' +
+      '<input id="f-taxi-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="전화번호" value="' + esc(data.taxiTel) + '" aria-label="콜택시 전화번호">' +
+      '</div></div>';
+
+    h += '<div class="setblock"><div class="sethead">📍 내 위치 문자 받을 가족</div><div class="pair">' +
+      '<input id="f-sms-name" type="text" autocomplete="off" placeholder="예: 큰아들" value="' + esc(data.smsName) + '" aria-label="문자 받을 가족 이름">' +
+      '<input id="f-sms-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="전화번호" value="' + esc(data.smsTel) + '" aria-label="문자 받을 가족 전화번호">' +
+      '</div></div>';
+
+    h += '<div class="stack" style="margin-top:.7rem">' +
+      '<button class="btn tel solid" type="button" data-act="save">💾 저장하기</button>' +
+      '<button class="btn ghost" type="button" data-act="goto-home">저장 안 하고 나가기</button>' +
+      '</div>' +
+      '<p class="foot">· 번호는 이 휴대폰 밖으로 나가지 않습니다. 휴대폰을 바꾸면 다시 넣어야 합니다.<br>' +
+      '· 120·119·112·1332는 이미 들어 있습니다.<br>' +
+      '· 이름을 비워 두면 버튼에 "연락처 1"처럼 표시됩니다.</p>';
+    return h;
+  }
+
+  function readSettings() {
+    function g(id) { var n = el(id); return n ? n.value.trim() : ""; }
+    for (var i = 0; i < N_CONTACT; i++) {
+      data.contacts[i] = { name: g("f-c-" + i + "-name"), tel: g("f-c-" + i + "-tel") };
+    }
+    for (var j = 0; j < N_DEST; j++) {
+      data.destinations[j] = { name: g("f-d-" + j + "-name"), addr: g("f-d-" + j + "-addr") };
+    }
+    data.taxiName = g("f-taxi-name") || "단골 콜택시";
+    data.taxiTel = g("f-taxi-tel");
+    data.smsName = g("f-sms-name") || "가족";
+    data.smsTel = g("f-sms-tel");
+  }
+
+  /* ───────────── 렌더 ───────────── */
+  function applyScale() {
+    document.documentElement.style.fontSize = (22 * (data.scale || 1)).toFixed(2) + "px";
+  }
+
+  function currentFeature() {
+    for (var i = 0; i < FEATURES.length; i++) if (FEATURES[i].id === S.view) return FEATURES[i];
+    return null;
+  }
+
+  function render(keepScroll) {
+    applyScale();
+    var f = currentFeature();
+    document.body.className = S.view ? "sub" : "home";
+    var ht = el("hdrTitle"), hs = el("hdrSub");
+    if (f) { ht.textContent = f.title; hs.textContent = f.sub || ""; }
+    else if (EXTRA_TITLES[S.view]) { ht.textContent = EXTRA_TITLES[S.view][0]; hs.textContent = EXTRA_TITLES[S.view][1]; }
+    else { ht.textContent = "어르신 비서"; hs.textContent = "필요한 버튼을 누르세요"; }
+
+    var v = el("view"), html;
+    switch (S.view) {
+      case "call": html = viewCall(); break;
+      case "taxi": html = viewTaxi(); break;
+      case "talk": html = viewTalk(); break;
+      case "youtube": html = viewYt(); break;
+      case "kiosk": html = viewKiosk(); break;
+      case "scam": html = viewScam(); break;
+      case "loc": html = viewLoc(); break;
+      case "hospital": html = viewHospital(); break;
+      case "sos": html = viewSos(); break;
+      case "settings": html = viewSettings(); break;
+      default: html = viewHome();
+    }
+    v.innerHTML = html;
+    if (!keepScroll) v.scrollTop = 0;
+  }
+
+  function stopRecords() {
+    try { if (YT_REC) { if (YT_REC.abort) YT_REC.abort(); else YT_REC.stop(); } } catch (e) {}
+    try { if (TALK_REC) { if (TALK_REC.abort) TALK_REC.abort(); else TALK_REC.stop(); } } catch (e) {}
+    YT_REC = null; TALK_REC = null;
+    S.yt.state = "idle"; S.talk.state = "idle";
+  }
+
+  function goHome() {
+    stopRecords();
+    S.view = null; S.kiosk = null; S.scamId = null; S.sos = null;
+    render();
+  }
+
+  function openFeature(id) {
+    stopRecords();
+    S.view = id; S.kiosk = null; S.scamId = null; S.sos = null;
+    if (id === "taxi" || id === "loc") startGeo(false);
+    if (id === "youtube") S.yt = { state: "idle", text: "", query: "", err: "", typed: "" };
+    if (id === "talk") S.talk = { to: null, msg: "", state: "idle", err: "", copied: false };
+    render();
+  }
+
+  /* ───────────── 이벤트 ───────────── */
+  document.addEventListener("click", function (ev) {
+    var tile = ev.target.closest("[data-feature]");
+    if (tile) { openFeature(tile.dataset.feature); return; }
+
+    if (ev.target.closest("#homeBtn")) { goHome(); return; }
+
+    var dest = ev.target.closest("[data-dest]");
+    if (dest) { S.dest = Number(dest.dataset.dest); render(true); return; }
+
+    var sos = ev.target.closest("[data-sos]");
+    if (sos) { S.sos = sos.dataset.sos; render(); return; }
+
+    var per = ev.target.closest("[data-to]");
+    if (per) { S.talk.to = Number(per.dataset.to); S.talk.copied = false; S.talk.err = ""; render(true); return; }
+
+    var b = ev.target.closest("[data-act]");
+    if (!b) return;
+    var act = b.dataset.act;
+
+    if (act === "open-sos") { stopRecords(); S.view = "sos"; S.sos = null; render(); return; }
+    if (act === "goto-hospital") { S.view = "hospital"; render(); return; }
+    if (act === "goto-settings") { stopRecords(); S.view = "settings"; render(); return; }
+    if (act === "goto-home") { goHome(); return; }
+    if (act === "geo-retry") { startGeo(true); return; }
+    if (act === "sos-cancel") { S.sos = null; render(); return; }
+    if (act === "map-app") { S.mapApp = b.dataset.v; render(true); return; }
+
+    if (act === "yt-mic") { ytListen(); return; }
+    if (act === "yt-stop") { ytStop(); return; }
+    if (act === "yt-go") {
+      var yv = el("ytInput") ? el("ytInput").value : "";
+      S.yt.typed = yv;
+      if (!yv.trim()) { toast("보고 싶은 것을 먼저 써 주세요"); return; }
+      var yq = cleanQuery(yv);
+      S.yt.text = ""; S.yt.query = yq;
+      window.location.href = ytUrl(yq);
+      return;
+    }
+    if (act === "talk-mic") { talkListen(); return; }
+    if (act === "talk-stop") { talkStop(); return; }
+    if (act === "kakao-copy") {
+      var kr = talkRecipient();
+      var km = (S.talk.msg || "").trim();
+      if (!kr || !km) { toast("받는 사람과 보낼 말을 먼저 정해 주세요"); return; }
+      copyText(km, function (okCopy) {
+        S.talk.copied = okCopy;
+        render(true);
+        toast(okCopy ? "복사했습니다. 카톡에서 붙여넣기 하세요" : "복사가 안 되었습니다. 글자를 길게 눌러 직접 복사해 주세요");
+      });
+      return;
+    }
+
+    if (act === "scale") {
+      readSettings();
+      data.scale = Number(b.dataset.v);
+      var okScale = save();
+      render(true);
+      toast(okScale ? "글씨 크기를 바꿨습니다" : "글씨 크기를 바꿨지만 저장이 막혔습니다");
+      return;
+    }
+    if (act === "save") {
+      readSettings();
+      var ok = save();
+      toast(ok ? "저장했습니다" : "저장이 막혔습니다. 브라우저 설정을 확인해 주세요");
+      if (ok) goHome();
+      return;
+    }
+    if (act === "scam-open") { S.scamId = b.dataset.id; render(); return; }
+    if (act === "scam-back") { S.scamId = null; render(); return; }
+
+    if (S.view === "kiosk") { kioskAct(act, b); }
+  });
+
+  /* 입력 중에는 화면을 다시 그리지 않고 링크만 바꿔 끼웁니다 */
+  document.addEventListener("input", function (ev) {
+    if (!ev.target) return;
+    if (ev.target.id === "locMemo") {
+      S.locMemo = ev.target.value;
+      var msg = smsMessage();
+      var pv = el("smsPreview"); if (pv) pv.textContent = msg;
+      var a = el("smsLink");
+      if (a) a.setAttribute("href", smsHref(digits(data.smsTel), msg));
+    } else if (ev.target.id === "talkMsg") {
+      S.talk.msg = ev.target.value;
+      S.talk.copied = false;
+      updateTalkDom();
+    } else if (ev.target.id === "ytInput") {
+      S.yt.typed = ev.target.value;
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && S.view === "youtube" && ev.target && ev.target.id === "ytInput") {
+      ev.preventDefault();
+      var goBtn = document.querySelector('[data-act="yt-go"]');
+      if (goBtn) goBtn.click();
+      return;
+    }
+    if (ev.key === "Escape" && S.view) {
+      if (S.view === "kiosk" && S.kiosk) { S.kiosk = null; render(); }
+      else if (S.view === "scam" && S.scamId) { S.scamId = null; render(); }
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
