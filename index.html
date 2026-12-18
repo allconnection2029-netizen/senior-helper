@@ -467,6 +467,7 @@
         { name: "집", addr: "" }, { name: "다니는 병원", addr: "" },
         { name: "아들집", addr: "" }, { name: "딸집", addr: "" }
       ],
+      region: "seoul",   // "seoul" = 서울(120 동행콜택시 1순위) / "local" = 서울 외 지역(우리 동네 콜택시 1순위)
       taxiName: "단골 콜택시", taxiTel: "",
       smsName: "가족", smsTel: "",
       ytQuick: ["", "", "", ""],   // 유튜브 자주 찾는 검색어 4개 (자녀 설정에서 입력)
@@ -497,6 +498,7 @@
         if (typeof o.scale === "number" && o.scale > 0) d.scale = o.scale;
         d.contacts = normList(o.contacts, d.contacts, N_CONTACT, ["name", "tel"]);
         d.destinations = normList(o.destinations, d.destinations, N_DEST, ["name", "addr"]);
+        if (o.region === "local" || o.region === "seoul") d.region = o.region;
         if (typeof o.taxiName === "string" && o.taxiName) d.taxiName = o.taxiName;
         if (typeof o.taxiTel === "string") d.taxiTel = o.taxiTel;
         if (typeof o.smsName === "string" && o.smsName) d.smsName = o.smsName;
@@ -824,29 +826,62 @@
 
     var ttel = digits(data.taxiTel);
     var dInfo = taxiDestInfo();
+    var isLocal = (data.region === "local");
     h += '<h3 class="sec">③ 불러 보기 (위에서부터 차례대로)</h3>';
     h += '<div class="stack">';
-    h += '<div class="callguide" id="guide120">' +
-      '<div class="cg-top">☎️ 120 다산콜택시</div>' +
-      '<div class="cg-big">연결되면 <b>6번</b>을 누르고, 상담원이 받으면 <b>위 칸을 그대로</b> 읽어주세요</div></div>';
-    h += '<a class="btn tel solid" data-call120 href="tel:120">☎️ 120 다산콜택시 전화</a>';
-    h += '<div class="callguide kakao" id="guideKakao">' +
+
+    var g120Seoul = '<div class="callguide" id="guide120">' +
+      '<div class="cg-top">☎️ 120 동행콜택시 (서울 출발 전용)</div>' +
+      '<div class="cg-big"><b>02-120</b> 전화 → <b>1번</b> → <b>6번</b>을 누르고, 상담원이 받으면 <b>위 칸을 그대로</b> 읽어주세요</div>' +
+      '<div class="cg-note">오전 8시~밤 10시 · 호출료 무료 · 휴대폰 화면에는 02-120(서울 다산콜센터)으로 표시됩니다</div></div>';
+    var b120Seoul = '<a class="btn tel solid" data-call120 href="tel:02-120">☎️ 120 동행콜택시 전화 (02-120)</a>';
+    var g120Local = '<div class="callguide" id="guide120">' +
+      '<div class="cg-top">☎️ 120 동행콜택시 — 서울 전용</div>' +
+      '<div class="cg-big">서울에서 출발할 때만 되는 서비스입니다. 서울에 갈 일이 있을 때만 <b>02-120</b> 전화 → <b>1번</b> → <b>6번</b> · 오전 8시~밤 10시</div></div>';
+    var b120Local = '<a class="btn tel ghost col" data-call120 href="tel:02-120"><span>☎️ 120 동행콜택시</span>' +
+      '<span class="bs">서울 전용 · 서울에서 출발할 때만</span></a>';
+    var guideKakao = '<div class="callguide kakao" id="guideKakao">' +
       '<div class="cg-big">카카오T가 열리면 <b>[어디로 갈까요]</b>를 눌러 목적지를 선택(또는 붙여넣기)하세요</div>' +
       '<div class="cg-note" id="kakaoCopyStatus">' +
         (dInfo ? ("누르면 목적지 주소를 복사해 둡니다: " + esc(dInfo.addr || dInfo.name)) : "목적지를 먼저 고르거나 위에 써 주세요.") + '</div></div>';
-    h += '<a class="btn tel yellow" data-kakao-t href="' + KAKAO_T + '" target="_blank" rel="noopener">🚕 카카오T 앱 열기</a>';
-    if (ttel) {
-      h += '<a class="btn tel amber col" data-taxi-call href="tel:' + esc(ttel) + '">' +
-           '<span>🚕 지역 콜택시 (지방·단골용)</span>' +
-           '<span class="bs">' + esc(data.taxiName || "콜택시") + ' ' + esc(data.taxiTel) + '</span></a>';
+    var btnKakao = '<a class="btn tel yellow" data-kakao-t href="' + KAKAO_T + '" target="_blank" rel="noopener">🚕 카카오T 앱 열기</a>';
+
+    if (isLocal) {
+      /* 서울 외 지역: 우리 동네 콜택시가 1순위, 120 동행콜택시는 맨 아래 참고용(서울 전용) */
+      if (ttel) {
+        h += '<a class="btn tel amber col" id="localTaxiBtn" data-taxi-call href="tel:' + esc(ttel) + '">' +
+             '<span>🚕 우리 동네 콜택시 전화</span>' +
+             '<span class="bs">' + esc(data.taxiName || "콜택시") + ' ' + esc(data.taxiTel) + '</span></a>';
+      } else {
+        h += '<button class="btn tel amber col" id="localTaxiBtn" type="button" data-act="goto-settings">' +
+             '<span>🚕 우리 동네 콜택시 전화</span>' +
+             '<span class="bs">저장된 번호 없음 — 자녀 설정에서 넣기</span></button>' +
+             '<div class="callguide" id="localTaxiHint"><div class="cg-big">우리 동네 콜택시 번호를 자녀가 넣어 주세요. 예: 부산 등대콜 <b>051-600-1000</b> · 대구 한마음콜 <b>053-424-1111</b></div></div>';
+      }
+      h += guideKakao + btnKakao;
+      h += g120Local + b120Local;
     } else {
-      h += '<button class="btn tel ghost col" type="button" data-act="goto-settings">' +
-           '<span>🚕 지역 콜택시 (지방·단골용)</span>' +
-           '<span class="bs">저장된 번호 없음 — 자녀 설정에서 넣기</span></button>';
+      /* 서울: 120 동행콜택시(02-120 → 1번 → 6번)가 1순위 */
+      h += g120Seoul + b120Seoul;
+      h += guideKakao + btnKakao;
+      if (ttel) {
+        h += '<a class="btn tel amber col" data-taxi-call href="tel:' + esc(ttel) + '">' +
+             '<span>🚕 지역 콜택시 (지방·단골용)</span>' +
+             '<span class="bs">' + esc(data.taxiName || "콜택시") + ' ' + esc(data.taxiTel) + '</span></a>';
+      } else {
+        h += '<button class="btn tel ghost col" type="button" data-act="goto-settings">' +
+             '<span>🚕 지역 콜택시 (지방·단골용)</span>' +
+             '<span class="bs">저장된 번호 없음 — 자녀 설정에서 넣기</span></button>';
+      }
     }
     h += '</div>';
-    h += '<p class="foot">120은 언제나 연결됩니다. 지방이거나 단골 콜택시가 있으면 맨 아래 버튼을 누르세요. ' +
-         '카카오T 앱이 없으면 설치 화면이 열립니다.</p>';
+    if (isLocal) {
+      h += '<p class="foot">120 동행콜택시는 서울에서 출발할 때만 되는 서비스입니다(오전 8시~밤 10시). 서울 밖에서는 위의 <b>우리 동네 콜택시</b>를 누르세요. ' +
+           '카카오T 앱이 없으면 설치 화면이 열립니다.</p>';
+    } else {
+      h += '<p class="foot">120 동행콜택시는 서울에서 출발할 때만(오전 8시~밤 10시, 호출료 무료) 이용할 수 있습니다. 서울 밖에 계시면 ⚙ 자녀 설정에서 ‘서울 외 지역’을 고르고 우리 동네 콜택시 번호를 넣으세요. ' +
+           '카카오T 앱이 없으면 설치 화면이 열립니다.</p>';
+    }
     return h;
   }
 
@@ -2168,10 +2203,19 @@
     }
     h += '</div>';
 
-    h += '<div class="setblock"><div class="sethead">☎ 단골 콜택시</div><div class="pair">' +
-      '<input id="f-taxi-name" type="text" autocomplete="off" placeholder="예: 강서콜택시" value="' + esc(data.taxiName) + '" aria-label="콜택시 이름">' +
-      '<input id="f-taxi-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="전화번호" value="' + esc(data.taxiTel) + '" aria-label="콜택시 전화번호">' +
-      '</div></div>';
+    h += '<div class="setblock"><div class="sethead">📍 사는 곳 (택시 종류가 달라집니다)</div>' +
+      '<div class="seg" role="group" aria-label="사는 곳">' +
+      '<button type="button" data-act="region" data-v="seoul" aria-pressed="' + (data.region !== "local") + '">서울</button>' +
+      '<button type="button" data-act="region" data-v="local" aria-pressed="' + (data.region === "local") + '">서울 외 지역 (지방)</button>' +
+      '</div>' +
+      '<p class="hint" style="margin:.4rem 0 0">· <b>서울</b>: 120 동행콜택시(02-120 → 1번 → 6번 · 서울 출발 전용 · 오전 8시~밤 10시 · 호출료 무료)가 택시 화면 맨 위에 나옵니다.<br>' +
+      '· <b>서울 외 지역</b>: 우리 동네 콜택시가 맨 위에 크게 나오고, 120 동행콜택시는 맨 아래 참고용으로 내려갑니다.</p></div>';
+
+    h += '<div class="setblock"><div class="sethead">☎ 우리 동네 콜택시 (지방·단골)</div><div class="pair">' +
+      '<input id="f-taxi-name" type="text" autocomplete="off" placeholder="예: 부산 등대콜" value="' + esc(data.taxiName) + '" aria-label="콜택시 이름">' +
+      '<input id="f-taxi-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="예: 051-600-1000" value="' + esc(data.taxiTel) + '" aria-label="콜택시 전화번호">' +
+      '</div>' +
+      '<p class="hint" style="margin:.35rem 0 0">지방 예시 — 부산 등대콜 <b>051-600-1000</b>, 대구 한마음콜 <b>053-424-1111</b> (지역마다 번호가 다르니 114 안내·검색으로 확인). 서울이면 비워 두어도 됩니다.</p></div>';
 
     h += '<div class="setblock"><div class="sethead">🎵 유튜브 자주 찾는 검색어 (최대 4개)</div>';
     var ytPh = ["예: 이미자 노래", "예: 트로트 메들리", "예: 오늘 뉴스", "예: 건강 체조"];
@@ -2193,7 +2237,7 @@
       '<button class="btn ghost" type="button" data-act="goto-home">저장 안 하고 나가기</button>' +
       '</div>' +
       '<p class="foot">· 번호는 이 휴대폰 밖으로 나가지 않습니다. 휴대폰을 바꾸면 다시 넣어야 합니다.<br>' +
-      '· 120·119·112·1332는 이미 들어 있습니다.<br>' +
+      '· 서울 120 동행콜택시(02-120 → 1번 → 6번)와 119·112·1332는 이미 들어 있습니다.<br>' +
       '· 이름을 비워 두면 버튼에 "연락처 1"처럼 표시됩니다.</p>';
     return h;
   }
@@ -2378,6 +2422,15 @@
       var okScale = save();
       render(true);
       toast(okScale ? "글씨 크기를 바꿨습니다" : "글씨 크기를 바꿨지만 저장이 막혔습니다");
+      return;
+    }
+    if (act === "region") {
+      readSettings();
+      data.region = (b.dataset.v === "local") ? "local" : "seoul";
+      var okRegion = save();
+      render(true);
+      toast(okRegion ? (data.region === "local" ? "서울 외 지역 택시 화면으로 바꿨습니다" : "서울 택시 화면으로 바꿨습니다")
+                     : "설정을 저장하지 못했습니다");
       return;
     }
     if (act === "save") {
