@@ -130,6 +130,8 @@
     100%{box-shadow:0 0 0 0 rgba(192,20,27,0), 0 .28rem 0 rgba(0,0,0,.25)}
   }
   .micstatus{font-size:.84rem; font-weight:800; color:var(--gray); text-align:center; line-height:1.35}
+  .micstatus.guide{font-size:.95rem; font-weight:900; color:#111827}
+  .micstatus.guide b{color:var(--red2)}
   .micwrap .btn{width:100%}
   .resultcard{background:#fff; border:2px solid var(--line); border-radius:.95rem; padding:.65rem .8rem; margin:.5rem 0 .6rem}
   .resultcard .k{font-size:.76rem; font-weight:900; color:var(--blue)}
@@ -158,11 +160,6 @@
   .guidebox .gh{font-size:.94rem; font-weight:900; color:#0B5A42; margin-bottom:.2rem}
   .guidebox .todo{margin:.15rem 0 .55rem}
   .field textarea{min-height:5.6rem; resize:vertical; line-height:1.45}
-  .voiceguide{background:#EDF2FB; border:2px solid #9DB8E8; border-radius:.95rem; padding:.6rem .8rem; margin:.5rem 0 .55rem}
-  .voiceguide .vg-h{font-size:.8rem; font-weight:900; color:var(--blue)}
-  .voiceguide .vg-big{font-size:.95rem; font-weight:900; line-height:1.35; margin-top:.15rem; word-break:keep-all}
-  .voiceguide .vg-say{font-size:1.14rem; font-weight:900; color:var(--blue); line-height:1.3; margin:.25rem 0; word-break:keep-all}
-  .voiceguide .vg-note{font-size:.76rem; font-weight:700; color:#4E5A6B; line-height:1.4}
 
   /* ── 전화 걸기 카드 ── */
   .callcard{
@@ -204,6 +201,34 @@
   .dest[aria-pressed="true"]{background:#FFF6C9; border-color:#C9A600; box-shadow:inset 0 0 0 2px #C9A600}
   .dest[aria-pressed="true"] .dn{color:#111}
   .dest[aria-pressed="true"] .da{color:#4A3B00}
+  .destgrid{display:grid; grid-template-columns:1fr 1fr; gap:.5rem}
+  .destgrid .dest{min-height:4.9rem; align-items:center; justify-content:center; text-align:center; padding:.45rem .4rem}
+  .destgrid .dest .dn{white-space:normal; line-height:1.2}
+  .destgrid .dest .da{font-size:.8rem}
+  .dest.empty .dn{color:#334155}
+  .tmpdest{background:#fff; border:2px dashed #8FA3C4; border-radius:.9rem; padding:.55rem .6rem; margin-top:.55rem}
+  .tmpdest .tmphead{font-size:.86rem; font-weight:900; color:var(--blue); margin-bottom:.35rem; line-height:1.3}
+  .tmpdest .tmphead .thint{font-size:.76rem; font-weight:800; color:#57606D}
+  .tmpdest .tmprow{display:flex; gap:.4rem; align-items:stretch}
+  .tmpdest input{flex:1 1 auto; min-width:0; font-family:inherit; font-size:1rem; padding:.5rem .6rem; border:2px solid var(--line); border-radius:.7rem; background:#FBFCFE; color:var(--ink)}
+  .tmpdest input:focus{outline:3px solid #9DB8E8; border-color:var(--blue)}
+  .tmpmic{flex:0 0 auto; min-width:4.2rem; min-height:3.1rem; padding:.25rem .45rem; border:2px solid #143C8B; border-radius:.7rem; background:#143C8B; color:#fff; font-family:inherit; font-weight:900; font-size:.8rem; line-height:1.12; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px}
+  .tmpmic .ico{font-size:1.4rem; line-height:1}
+  .tmpmic:active{transform:translateY(2px)}
+  .tmpmic.listening{background:var(--red2); border-color:var(--red2); animation:pulse 1.15s infinite}
+  .tmpdest .tmpstatus{font-size:.8rem; font-weight:800; color:#0F6B4F; margin-top:.35rem; line-height:1.35}
+  .tmpdest .tmpstatus.off{color:#57606D}
+  .tmpdest .tmprow2{display:flex; gap:.4rem; margin-top:.4rem}
+  .tmpdest .tmprow2 .btn{min-height:2.7rem; font-size:.84rem; padding:.3rem .4rem}
+  .callguide{background:#EDF2FB; border:2px solid #9DB8E8; border-radius:.9rem; padding:.55rem .7rem}
+  .callguide .cg-top{font-size:.78rem; font-weight:900; color:var(--blue); margin-bottom:.15rem}
+  .callguide .cg-big{font-size:1.02rem; font-weight:900; color:#111827; line-height:1.35; word-break:keep-all}
+  .callguide .cg-big b{color:#B0141B}
+  .callguide .cg-note{font-size:.78rem; font-weight:800; color:#4E5A6B; line-height:1.35; margin-top:.2rem; word-break:keep-all}
+  .callguide.kakao{background:#FFF9D6; border-color:#E0C200}
+  .callguide.kakao .cg-top{color:#5A4300}
+  .btn.col{flex-direction:column; gap:.05rem; line-height:1.2}
+  .btn.col .bs{font-size:.78rem; font-weight:800; opacity:.95}
   .scriptcard{
     background:var(--yellow); border:.15rem solid #C9A600; border-radius:1rem; padding:.75rem .85rem;
     margin:.55rem 0 .65rem; box-shadow:0 .2rem 0 rgba(0,0,0,.16);
@@ -291,6 +316,7 @@
   .setblock{background:#fff; border:2px solid var(--line); border-radius:.9rem; padding:.6rem .65rem; margin-bottom:.55rem}
   .sethead{font-size:.84rem; font-weight:900; color:var(--blue); margin-bottom:.4rem}
   .pair{display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr); gap:.4rem; margin-bottom:.4rem}
+  .pair.one{grid-template-columns:1fr}
   .pair:last-child{margin-bottom:0}
   .pair input{
     width:100%; min-width:0; font-family:inherit; font-size:.92rem; padding:.5rem .55rem; border:2px solid var(--line);
@@ -374,7 +400,9 @@
         { name: "아들집", addr: "" }, { name: "딸집", addr: "" }
       ],
       taxiName: "단골 콜택시", taxiTel: "",
-      smsName: "가족", smsTel: ""
+      smsName: "가족", smsTel: "",
+      ytQuick: ["", "", "", ""],   // 유튜브 자주 찾는 검색어 4개 (자녀 설정에서 입력)
+      ytRecent: []                  // 최근 찾은 검색어 최대 4개 (검색할 때 자동 저장)
     };
   }
 
@@ -405,6 +433,16 @@
         if (typeof o.taxiTel === "string") d.taxiTel = o.taxiTel;
         if (typeof o.smsName === "string" && o.smsName) d.smsName = o.smsName;
         if (typeof o.smsTel === "string") d.smsTel = o.smsTel;
+        if (Array.isArray(o.ytQuick)) {
+          for (var qi = 0; qi < 4; qi++) d.ytQuick[qi] = (typeof o.ytQuick[qi] === "string") ? o.ytQuick[qi] : "";
+        }
+        if (Array.isArray(o.ytRecent)) {
+          var recs = [];
+          for (var ri = 0; ri < o.ytRecent.length && recs.length < 4; ri++) {
+            if (typeof o.ytRecent[ri] === "string" && o.ytRecent[ri].trim()) recs.push(o.ytRecent[ri].trim());
+          }
+          d.ytRecent = recs;
+        }
       }
     } catch (e) { /* 저장이 막힌 브라우저면 메모리에만 둡니다 */ }
     return d;
@@ -427,12 +465,13 @@
     mapApp: "naver",   // 병원·약국 지도 앱 선택
     locMemo: "",       // 내 위치 문자 한 줄 메모
     yt: { state: "idle", text: "", query: "", err: "", typed: "" },
-    talk: { to: null, msg: "", state: "idle", err: "", copied: false }
+    talk: { to: null, msg: "", state: "idle", err: "", copied: false },
+    tmp: { text: "", state: "idle", err: "" }   // '다른 곳 가기' 임시 목적지 — 저장 안 함, 새로고침하면 초기화
   };
 
   /* 음성 인식 (Web Speech API) — 지원 않는 브라우저면 버튼·입력칸으로 대신합니다 */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  var YT_REC = null, TALK_REC = null;
+  var YT_REC = null, TALK_REC = null, TMP_REC = null;
 
   /* 위치(GPS) 상태 — 택시 부르기와 내 위치 문자에서 같이 씁니다 */
   var GEO = { status: "idle", lat: null, lng: null, addr: null, code: null };
@@ -457,7 +496,7 @@
   /* ───────────── 8개 기능 목록 (첫 화면 버튼판) ───────────── */
   var FEATURES = [
     { id: "call",     ico: "📞", label: "전화<br>걸기",         cls: "t-call",     title: "전화 걸기",         sub: "이름을 누르면 바로 걸립니다" },
-    { id: "taxi",     ico: "🚕", label: "택시<br>부르기",       cls: "t-taxi",     title: "택시 부르기",       sub: "위치와 가는 곳을 알려 드립니다" },
+    { id: "taxi",     ico: "🚕", label: "택시<br>부르기",       cls: "t-taxi",     title: "택시 부르기",       sub: "위치 · 목적지 안내" },
     { id: "talk",     ico: "💬", label: "말로<br>문자·카톡",   cls: "t-talk",     title: "말로 문자·카톡",    sub: "말하면 문자·카톡으로 보냅니다" },
     { id: "youtube",  ico: "🎵", label: "유튜브<br>말로 보기", cls: "t-youtube",  title: "유튜브 말로 보기",  sub: "말하면 유튜브에서 찾아 드립니다" },
     { id: "kiosk",    ico: "🖥️", label: "키오스크<br>도우미",   cls: "t-kiosk",    title: "키오스크 도우미",   sub: "한 단계씩 따라 누르세요" },
@@ -636,46 +675,237 @@
 
   /* ───────────── 2. 택시 부르기 ───────────── */
   var KAKAO_T = "https://service.kakaomobility.com/launch/kakaot/?type=taxi";
+  var TMP_DEST = -1;   // '다른 곳 가기' 임시 목적지 표시 (저장하지 않음)
+
+  function taxiDestInfo() {
+    if (S.dest === TMP_DEST) {
+      var t = (S.tmp.text || "").trim();
+      return t ? { name: t, addr: "", txt: t } : null;
+    }
+    if (S.dest != null && data.destinations[S.dest]) {
+      var d = data.destinations[S.dest];
+      var nm = (d.name || "").trim() || ("목적지 " + (S.dest + 1));
+      var ad = (d.addr || "").trim();
+      return { name: nm, addr: ad, txt: nm + (ad ? " · " + ad : "") };
+    }
+    return null;
+  }
+  function taxiDestText() {
+    var info = taxiDestInfo();
+    return info ? info.txt : "";
+  }
 
   function viewTaxi() {
     var h = '<h2 class="lead">🚕 택시 부르기</h2>';
     h += geoCard("① 지금 내 위치");
 
-    h += '<h3 class="sec">② 어디로 가세요? (눌러서 고르세요)</h3><div class="stack" role="group" aria-label="저장된 목적지">';
+    h += '<h3 class="sec">② 어디로 가세요? (눌러서 고르세요)</h3><div class="destgrid" role="group" aria-label="저장된 목적지">';
     for (var i = 0; i < data.destinations.length; i++) {
       var d = data.destinations[i];
       var pressed = (S.dest === i);
-      h += '<button class="dest" type="button" data-dest="' + i + '" aria-pressed="' + pressed + '">' +
-        '<span class="dn">' + (pressed ? "✅ " : "") + esc((d.name || "").trim() || ("목적지 " + (i + 1))) + '</span>' +
-        '<span class="da">' + esc((d.addr || "").trim() || "주소는 자녀 설정에서 넣을 수 있습니다") + '</span></button>';
+      var nm = (d.name || "").trim() || ("목적지 " + (i + 1));
+      var ad = (d.addr || "").trim();
+      h += '<button class="dest' + (ad ? "" : " empty") + '" type="button" data-dest="' + i + '" data-name="' + esc(nm) + '" aria-pressed="' + pressed + '">' +
+        '<span class="dn">' + (pressed ? "✅ " : "") + esc(nm) + '</span>' +
+        '<span class="da">' + esc(ad || "주소 미입력") + '</span></button>';
     }
     h += '</div>';
 
+    var tmpPressed = (S.dest === TMP_DEST);
+    var tmpText = (S.tmp.text || "").trim();
+    var listening = (S.tmp.state === "listening");
+    h += '<div class="tmpdest" id="tmpDestBox">' +
+      '<div class="tmphead">➕ 다른 곳 가기 <span class="thint">(말로 / 직접 입력)</span></div>' +
+      '<div class="tmprow">' +
+        '<input id="tmpDestInput" type="text" autocomplete="off" placeholder="예: 시청, ○○병원" value="' + esc(S.tmp.text || "") + '" aria-label="다른 곳 목적지 직접 입력">' +
+        (listening
+          ? '<button class="tmpmic listening" id="tmpMicBtn" type="button" data-act="tmp-stop" aria-label="듣고 있습니다. 그만 듣기"><span class="ico" aria-hidden="true">🎤</span><span>듣는 중</span></button>'
+          : '<button class="tmpmic" id="tmpMicBtn" type="button" data-act="tmp-mic" aria-label="눌러서 말하기"><span class="ico" aria-hidden="true">🎤</span><span>말로<br>말하기</span></button>') +
+      '</div>';
+    if (listening) {
+      h += '<div class="tmpstatus off" id="tmpDestState">듣고 있습니다… 가고 싶은 곳을 말씀해 주세요</div>';
+    } else if (tmpText) {
+      h += '<div class="tmpstatus" id="tmpDestState">' +
+        (tmpPressed ? "✅ 이 곳을 목적지로 넣었습니다" : "이 곳을 목적지로 넣으려면 ‘이 주소로 가기’를 누르세요") +
+        ' (새로고침하면 지워집니다)</div>' +
+        '<div class="tmprow2" id="tmpActions">' +
+          '<button class="btn sm ' + (tmpPressed ? "solid" : "ghost") + '" id="tmpUseBtn" type="button" data-act="tmp-use">' +
+            (tmpPressed ? "✅ 목적지로 설정됨" : "이 주소로 가기") + '</button>' +
+          '<button class="btn sm ghost" type="button" data-act="tmp-clear">지우기</button>' +
+        '</div>';
+    } else {
+      h += '<div class="tmpstatus off" id="tmpDestState">여기에 쓴 곳은 저장되지 않고 이 화면에서만 씁니다.</div>' +
+        '<div class="tmprow2" id="tmpActions" style="display:none">' +
+          '<button class="btn sm ghost" id="tmpUseBtn" type="button" data-act="tmp-use">이 주소로 가기</button>' +
+          '<button class="btn sm ghost" type="button" data-act="tmp-clear">지우기</button>' +
+        '</div>';
+    }
+    if (S.tmp.err) h += '<div class="warncard" id="tmpDestErr" style="margin:.4rem 0 0">' + esc(S.tmp.err) + '</div>';
+    h += '</div>';
+
     var where = geoWhereText();
-    var dest = (S.dest != null) ? data.destinations[S.dest] : null;
-    var destTxt = dest ? ((dest.name || "").trim() + (dest.addr ? " · " + dest.addr : "")) : "";
+    var destTxt = taxiDestText();
     h += '<div class="scriptcard" id="taxiScript">' +
       '<div class="scripthead">☎ 상담원에게 그대로 읽으세요</div>' +
-      '<p class="line"><span class="k">지금 위치</span><b>' +
+      '<p class="line"><span class="k">지금 위치</span><b id="taxiWhereText">' +
         (where ? esc(where) : (GEO.status === "loading" || GEO.status === "idle" ? "위치를 찾는 중입니다" : "위치를 못 찾았어요 — 지금 계신 곳을 말씀하세요")) + '</b></p>' +
-      '<p class="line"><span class="k">가는 곳</span><b>' +
+      '<p class="line"><span class="k">가는 곳</span><b id="taxiDestText">' +
         (destTxt ? esc(destTxt) : "위에서 목적지를 먼저 눌러 주세요") + '</b></p>' +
       '</div>';
 
     var ttel = digits(data.taxiTel);
+    var dInfo = taxiDestInfo();
+    h += '<h3 class="sec">③ 불러 보기 (위에서부터 차례대로)</h3>';
     h += '<div class="stack">';
-    if (ttel) {
-      h += '<a class="btn tel amber" data-taxi-call href="tel:' + esc(ttel) + '">🚕 ' + esc(data.taxiName || "콜택시") + ' 전화 (' + esc(data.taxiTel) + ')</a>';
-    } else {
-      h += '<button class="btn tel ghost" type="button" data-act="goto-settings">🚕 콜택시 번호 넣기 (자녀 설정)</button>';
-    }
-    h += '<a class="btn tel solid" href="tel:120">☎ 120 다산콜센터 전화</a>';
+    h += '<div class="callguide" id="guide120">' +
+      '<div class="cg-top">☎️ 120 다산콜택시</div>' +
+      '<div class="cg-big">연결되면 <b>6번</b>을 누르고, 상담원이 받으면 <b>위 칸을 그대로</b> 읽어주세요</div></div>';
+    h += '<a class="btn tel solid" data-call120 href="tel:120">☎️ 120 다산콜택시 전화</a>';
+    h += '<div class="callguide kakao" id="guideKakao">' +
+      '<div class="cg-big">카카오T가 열리면 <b>[어디로 갈까요]</b>를 눌러 목적지를 선택(또는 붙여넣기)하세요</div>' +
+      '<div class="cg-note" id="kakaoCopyStatus">' +
+        (dInfo ? ("누르면 목적지 주소를 복사해 둡니다: " + esc(dInfo.addr || dInfo.name)) : "목적지를 먼저 고르거나 위에 써 주세요.") + '</div></div>';
     h += '<a class="btn tel yellow" data-kakao-t href="' + KAKAO_T + '" target="_blank" rel="noopener">🚕 카카오T 앱 열기</a>';
+    if (ttel) {
+      h += '<a class="btn tel amber col" data-taxi-call href="tel:' + esc(ttel) + '">' +
+           '<span>🚕 지역 콜택시 (지방·단골용)</span>' +
+           '<span class="bs">' + esc(data.taxiName || "콜택시") + ' ' + esc(data.taxiTel) + '</span></a>';
+    } else {
+      h += '<button class="btn tel ghost col" type="button" data-act="goto-settings">' +
+           '<span>🚕 지역 콜택시 (지방·단골용)</span>' +
+           '<span class="bs">저장된 번호 없음 — 자녀 설정에서 넣기</span></button>';
+    }
     h += '</div>';
-
-    h += '<p class="foot">전화를 걸면 상담원이 위치와 가는 곳을 묻습니다 — 위 노란 칸을 그대로 읽어 주세요. ' +
+    h += '<p class="foot">120은 언제나 연결됩니다. 지방이거나 단골 콜택시가 있으면 맨 아래 버튼을 누르세요. ' +
          '카카오T 앱이 없으면 설치 화면이 열립니다.</p>';
     return h;
+  }
+
+  /* 말로 들은 목적지 끝말 정리: "서울역으로 가자" → "서울역", "인천공항 데려다줘" → "인천공항" */
+  function hasBatchim(ch) {
+    var c = String(ch || "").charCodeAt(0);
+    if (c < 0xAC00 || c > 0xD7A3) return false;
+    return ((c - 0xAC00) % 28) !== 0;
+  }
+  function cleanDest(text) {
+    var raw = String(text || "").replace(/\s+/g, " ").trim();
+    var s = raw.replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, "").replace(/[.!?~]+$/g, "").trim();
+    var tails = [
+      "으로 가주세요", "로 가주세요", "으로 가세요", "로 가세요",
+      "으로 가줘요", "로 가줘요", "으로 가줘", "로 가줘", "으로 가자", "로 가자", "으로 가요", "로 가요",
+      "까지 가주세요", "까지 가세요", "까지 가줘", "까지 가자",
+      "데려다 주세요", "데려다주세요", "데려다줘요", "데려다줘", "데려다 줘",
+      "가주세요", "가줘요", "가줘", "가자", "부탁해요", "부탁해"
+    ];
+    var changed = true;
+    while (changed && s) {
+      changed = false;
+      for (var i = 0; i < tails.length; i++) {
+        var t = tails[i];
+        if (s.length > t.length && s.slice(-t.length) === t) {
+          s = s.slice(0, -t.length).replace(/[\s,]+$/g, "");
+          changed = true;
+          break;
+        }
+      }
+    }
+    if (/으로$/.test(s) && s.length > 2) s = s.slice(0, -2).trim();
+    else if (/까지$/.test(s) && s.length > 2) s = s.slice(0, -2).trim();
+    else if (/[가-힣]로$/.test(s) && s.length > 2) {
+      var stem = s.slice(0, -1);
+      if (!hasBatchim(stem.slice(-1))) s = stem.trim();  // 받침 없는 말 뒤의 조사 '로'만 뗍니다(테헤란로는 그대로)
+    }
+    return s || raw;
+  }
+
+  function updateTaxiDom() {
+    var tmpText = (S.tmp.text || "").trim();
+    if (tmpText) S.dest = TMP_DEST;
+    else if (S.dest === TMP_DEST) S.dest = null;
+    var destTxt = taxiDestText();
+    var dt = el("taxiDestText");
+    if (dt) dt.textContent = destTxt || "위에서 목적지를 먼저 눌러 주세요";
+    var btns = document.querySelectorAll(".destgrid .dest");
+    for (var i = 0; i < btns.length; i++) {
+      var isP = (S.dest === i);
+      btns[i].setAttribute("aria-pressed", isP ? "true" : "false");
+      var dn = btns[i].querySelector(".dn");
+      if (dn) dn.textContent = (isP ? "✅ " : "") + (btns[i].dataset.name || "");
+    }
+    var st = el("tmpDestState");
+    if (st) {
+      st.className = "tmpstatus" + (tmpText ? "" : " off");
+      st.textContent = tmpText ? "✅ 이 곳을 목적지로 넣었습니다 (새로고침하면 지워집니다)"
+                               : "여기에 쓴 곳은 저장되지 않고 이 화면에서만 씁니다.";
+    }
+    var actions = el("tmpActions");
+    if (actions) actions.style.display = tmpText ? "flex" : "none";
+    var useBtn = el("tmpUseBtn");
+    if (useBtn) {
+      useBtn.textContent = (S.dest === TMP_DEST) ? "✅ 목적지로 설정됨" : "이 주소로 가기";
+      useBtn.className = "btn sm " + ((S.dest === TMP_DEST) ? "solid" : "ghost");
+    }
+    var kst = el("kakaoCopyStatus");
+    if (kst) {
+      var info = taxiDestInfo();
+      kst.textContent = info ? ("누르면 목적지 주소를 복사해 둡니다: " + (info.addr || info.name))
+                             : "목적지를 먼저 고르거나 위에 써 주세요.";
+    }
+    var err = el("tmpDestErr");
+    if (err) err.style.display = tmpText ? "none" : "";
+  }
+
+  function tmpListen() {
+    if (!SR) {
+      S.tmp.err = "이 휴대폰 브라우저에서는 말로 듣기를 쓸 수 없습니다. 위 칸에 직접 써 주세요.";
+      S.tmp.state = "idle"; render(true); return;
+    }
+    if (S.tmp.state === "listening") return;
+    try {
+      var rec = new SR();
+      rec.lang = "ko-KR"; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+      TMP_REC = rec;
+      S.tmp.state = "listening"; S.tmp.err = "";
+      rec.onresult = function (ev) {
+        if (TMP_REC !== rec) return;
+        var txt = "";
+        try { txt = String(ev.results[0][0].transcript || "").trim(); } catch (e) {}
+        TMP_REC = null; S.tmp.state = "idle";
+        var q = cleanDest(txt);
+        if (q) {
+          S.tmp.text = q; S.tmp.err = ""; S.dest = TMP_DEST;
+          render(true);
+          toast("목적지를 적었습니다: " + q);
+        } else {
+          S.tmp.err = "소리가 안 들렸어요. 다시 눌러 말씀해 주세요.";
+          render(true);
+        }
+      };
+      rec.onerror = function (ev) {
+        if (TMP_REC !== rec) return;
+        TMP_REC = null; S.tmp.state = "idle";
+        S.tmp.err = speechErrText(ev && ev.error);
+        render(true);
+      };
+      rec.onend = function () {
+        if (TMP_REC !== rec) return;
+        if (S.tmp.state === "listening") { TMP_REC = null; S.tmp.state = "idle"; render(true); }
+      };
+      rec.start();
+      render(true);
+    } catch (e) {
+      TMP_REC = null; S.tmp.state = "idle";
+      S.tmp.err = "말로 듣기를 시작하지 못했어요. 위 칸에 직접 써 주세요.";
+      render(true);
+    }
+  }
+  function tmpStop() {
+    try { if (TMP_REC) TMP_REC.stop(); } catch (e) {}
+    TMP_REC = null; S.tmp.state = "idle"; render(true);
+  }
+  function stopTmpRec() {
+    var rec = TMP_REC; TMP_REC = null; S.tmp.state = "idle";
+    try { if (rec) { if (rec.abort) rec.abort(); else rec.stop(); } } catch (e) {}
   }
 
   /* ───────────── 3. 키오스크 도우미 ───────────── */
@@ -1060,12 +1290,13 @@
     if (!r || !msg) return "";
     return smsHref(r.num, msg);
   }
-  /* "큰아들" → "큰아들에게" (음성비서 따라 읽기 문장용) */
-  function withTo(name) {
-    var n = String(name || "").trim();
-    if (!n) return "가족에게";
-    if (/(에게|께)$/.test(n)) return n;
-    return n + "에게";
+  /* 카카오톡 앱 열기 주소 — 안드로이드 크롬·삼성 인터넷은 intent:// 로 열어야 동작합니다 */
+  function kakaoOpenHref() {
+    if (/Android/i.test(navigator.userAgent)) {
+      return "intent://launch#Intent;package=com.kakao.talk;scheme=kakaotalk;" +
+             "S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.kakao.talk;end";
+    }
+    return "kakaotalk://";
   }
 
   function viewTalk() {
@@ -1094,15 +1325,7 @@
         '<div class="stack"><button class="btn solid" type="button" data-act="goto-settings">⚙ 자녀 설정에서 번호 넣기</button></div>';
     }
 
-    /* 빅스비·구글·시리 따라 읽기 안내 — 고른 가족 이름에 맞춰 자동으로 바뀝니다 */
-    if (rec) {
-      h += '<div class="voiceguide" id="voiceGuide">' +
-        '<div class="vg-h">🎤 휴대폰 음성비서(빅스비·구글·시리)로도 보낼 수 있어요</div>' +
-        '<div class="vg-big">휴대폰 옆 전원 버튼을 2초 꾹 누르고 그대로 말하세요:</div>' +
-        '<div class="vg-say">“' + esc(withTo(rec.name)) + ' 카톡 보내줘”</div>' +
-        '<div class="vg-note">삼성(빅스비·구글) · 아이폰(시리) 모두 같은 방법 — 옆 전원 버튼을 길게 누른 뒤 말하면 됩니다.</div>' +
-        '</div>';
-    }
+    /* 휴대폰 음성비서 안내 박스는 넣지 않습니다 — 빨간 마이크 버튼 안내만 표시 */
 
     h += '<h3 class="sec">② 하고 싶은 말을 적어 주세요</h3>';
     if (t.state === "listening") {
@@ -1112,7 +1335,7 @@
     } else {
       h += '<div class="micwrap"><button class="micbtn" id="talkMic" type="button" data-act="talk-mic" aria-label="눌러서 말하기">' +
         '<span class="micico" aria-hidden="true">🎤</span><span class="miclabel">눌러서 말하기</span></button>' +
-        '<div class="micstatus">' + (SR ? '예: “오늘 좀 늦어요” — 말하면 아래 칸에 적힙니다' : '이 브라우저는 말로 듣기가 안 됩니다. 아래 칸에 직접 써 주세요.') + '</div></div>';
+        '<div class="micstatus guide" id="talkMicStatus">' + (SR ? '<b>빨간 마이크 버튼</b>을 눌러 말하세요' : '이 브라우저는 말로 듣기가 안 됩니다. 아래 칸에 직접 써 주세요.') + '</div></div>';
     }
     if (t.err) h += '<div class="warncard" id="talkErr">' + esc(t.err) + '</div>';
     h += '<div class="field"><label for="talkMsg">보낼 말 (직접 고쳐도 됩니다)</label>' +
@@ -1137,10 +1360,12 @@
         '<li>입력칸을 <b>길게 눌러</b> → <b>붙여넣기</b>를 누릅니다.</li>' +
         '<li>내용을 확인하고 <b>보내기</b>를 누릅니다.</li>' +
         '</ol>' +
-        '<a class="btn tel yellow" id="kakaoOpen" href="kakaotalk://">💬 카카오톡 열기</a>' +
+        '<a class="btn tel yellow" id="kakaoOpen" href="' + kakaoOpenHref() + '">💬 카카오톡 열기</a>' +
+        '<p class="hint" id="kakaoFallbackNote" style="margin:.45rem 0 0">자동으로 안 열리면 폰 홈 화면에서 카카오톡을 직접 열어 붙여넣기 하세요.</p>' +
         '</div>';
     }
-    h += '<p class="foot">문자는 문자 앱이 열리면 <b>보내기</b>만 누르면 됩니다. 카톡은 내용을 복사해 두었으니 대화방 입력칸을 길게 눌러 붙여넣기만 하면 됩니다.</p>';
+    h += '<p class="foot">문자는 문자 앱이 열리면 <b>보내기</b>만 누르면 됩니다. 카톡은 내용을 복사해 두었으니 대화방 입력칸을 길게 눌러 붙여넣기만 하면 됩니다. ' +
+         '카카오톡이 자동으로 안 열리면 폰 홈 화면에서 직접 열어 주세요.</p>';
     return h;
   }
 
@@ -1238,9 +1463,31 @@
   }
 
   /* ───────────── 6. 유튜브 말로 보기 ───────────── */
-  var YT_QUICK = ["이미자 노래", "트로트 메들리", "오늘 뉴스", "건강 체조"];
-
   function ytUrl(q) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); }
+
+  /* 자녀 설정에서 넣은 자주 찾는 검색어(최대 4개) — 기본값 없음 */
+  function ytFavs() {
+    var out = [];
+    for (var i = 0; i < 4; i++) {
+      var q = String((data.ytQuick && data.ytQuick[i]) || "").trim();
+      if (q) out.push(q);
+    }
+    return out;
+  }
+  /* 검색을 실행할 때마다 최근 찾은 검색어를 최신순·중복 없이 최대 4개 저장 */
+  function pushYtRecent(q) {
+    q = String(q || "").trim();
+    if (!q) return;
+    var arr = [];
+    var src = Array.isArray(data.ytRecent) ? data.ytRecent : [];
+    for (var i = 0; i < src.length; i++) {
+      var x = String(src[i] || "").trim();
+      if (x && x !== q && arr.indexOf(x) < 0) arr.push(x);
+    }
+    arr.unshift(q);
+    data.ytRecent = arr.slice(0, 4);
+    save();
+  }
 
   /* 말 끝의 부탁하는 말을 떼고 검색어만 남깁니다: "이미자 노래 틀어줘" → "이미자 노래" */
   function cleanQuery(text) {
@@ -1288,11 +1535,31 @@
         '<div class="q">' + esc(y.query) + '</div>' +
         '<a class="btn tel red" id="ytGo" href="' + esc(ytUrl(y.query)) + '">▶ 유튜브에서 보기</a></div>';
     }
-    h += '<h3 class="sec">자주 찾는 것 (누르면 바로 열립니다)</h3><div class="quickgrid">';
-    for (var i = 0; i < YT_QUICK.length; i++) {
-      h += '<a class="quick" data-quick="' + i + '" href="' + esc(ytUrl(YT_QUICK[i])) + '">' + esc(YT_QUICK[i]) + '</a>';
+    var favs = ytFavs();
+    h += '<h3 class="sec">자주 찾는 것 (누르면 바로 열립니다)</h3>';
+    if (favs.length) {
+      h += '<div class="quickgrid" id="ytQuickGrid">';
+      for (var i = 0; i < favs.length; i++) {
+        h += '<a class="quick" data-quick="' + i + '" data-yt-q="' + esc(favs[i]) + '" href="' + esc(ytUrl(favs[i])) + '">' + esc(favs[i]) + '</a>';
+      }
+      h += '</div>';
+    } else {
+      h += '<div class="warncard" id="ytNoFav">자주 찾는 검색어는 자녀 설정에서 넣을 수 있어요.</div>' +
+        '<div class="stack"><button class="btn sm ghost" type="button" data-act="goto-settings">⚙ 자녀 설정에서 검색어 넣기</button></div>';
     }
-    h += '</div>';
+
+    var recent = (Array.isArray(data.ytRecent) ? data.ytRecent : []).slice(0, 4);
+    h += '<h3 class="sec">최근 찾은 것 (최대 4개)</h3>';
+    if (recent.length) {
+      h += '<div class="quickgrid" id="ytRecentGrid">';
+      for (var r = 0; r < recent.length; r++) {
+        h += '<a class="quick recent" data-recent="' + r + '" data-yt-q="' + esc(recent[r]) + '" href="' + esc(ytUrl(recent[r])) + '">' + esc(recent[r]) + '</a>';
+      }
+      h += '</div>';
+    } else {
+      h += '<p class="hint" id="ytRecentEmpty">아직 찾아 본 것이 없습니다. 유튜브에서 찾으면 여기에 최대 4개까지 남습니다.</p>';
+    }
+
     h += '<h3 class="sec">직접 써서 찾기</h3>' +
       '<div class="field"><label for="ytInput">유튜브에서 보고 싶은 것</label>' +
       '<input id="ytInput" type="text" autocomplete="off" placeholder="예: 이미자 노래" value="' + esc(y.typed) + '"></div>' +
@@ -1317,6 +1584,7 @@
         var q = cleanQuery(txt);
         if (q) {
           S.yt.text = txt; S.yt.query = q;
+          pushYtRecent(q);
           render(true);
           window.location.href = ytUrl(q);
         } else {
@@ -1480,6 +1748,16 @@
       '<input id="f-taxi-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="전화번호" value="' + esc(data.taxiTel) + '" aria-label="콜택시 전화번호">' +
       '</div></div>';
 
+    h += '<div class="setblock"><div class="sethead">🎵 유튜브 자주 찾는 검색어 (최대 4개)</div>';
+    var ytPh = ["예: 이미자 노래", "예: 트로트 메들리", "예: 오늘 뉴스", "예: 건강 체조"];
+    for (var q = 0; q < 4; q++) {
+      h += '<div class="pair one">' +
+        '<input id="f-ytq-' + q + '" type="text" autocomplete="off" placeholder="' + ytPh[q] + '" value="' + esc((data.ytQuick && data.ytQuick[q]) || "") + '" aria-label="유튜브 자주 찾는 검색어 ' + (q + 1) + '">' +
+        '</div>';
+    }
+    h += '<p class="hint" style="margin:.35rem 0 0">비워 두면 유튜브 화면에 버튼이 나오지 않습니다. 방금 찾은 검색어는 자동으로 ‘최근 찾은 것’에 쌓입니다.</p></div>';
+
+
     h += '<div class="setblock"><div class="sethead">📍 내 위치 문자 받을 가족</div><div class="pair">' +
       '<input id="f-sms-name" type="text" autocomplete="off" placeholder="예: 큰아들" value="' + esc(data.smsName) + '" aria-label="문자 받을 가족 이름">' +
       '<input id="f-sms-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="전화번호" value="' + esc(data.smsTel) + '" aria-label="문자 받을 가족 전화번호">' +
@@ -1507,6 +1785,8 @@
     data.taxiTel = g("f-taxi-tel");
     data.smsName = g("f-sms-name") || "가족";
     data.smsTel = g("f-sms-tel");
+    data.ytQuick = [];
+    for (var q = 0; q < 4; q++) data.ytQuick.push(g("f-ytq-" + q));
   }
 
   /* ───────────── 렌더 ───────────── */
@@ -1549,8 +1829,9 @@
   function stopRecords() {
     try { if (YT_REC) { if (YT_REC.abort) YT_REC.abort(); else YT_REC.stop(); } } catch (e) {}
     try { if (TALK_REC) { if (TALK_REC.abort) TALK_REC.abort(); else TALK_REC.stop(); } } catch (e) {}
-    YT_REC = null; TALK_REC = null;
-    S.yt.state = "idle"; S.talk.state = "idle";
+    try { if (TMP_REC) { if (TMP_REC.abort) TMP_REC.abort(); else TMP_REC.stop(); } } catch (e) {}
+    YT_REC = null; TALK_REC = null; TMP_REC = null;
+    S.yt.state = "idle"; S.talk.state = "idle"; S.tmp.state = "idle";
   }
 
   function goHome() {
@@ -1563,6 +1844,7 @@
     stopRecords();
     S.view = id; S.kiosk = null; S.scamId = null; S.sos = null;
     if (id === "taxi" || id === "loc") startGeo(false);
+    if (id === "taxi") { S.tmp.state = "idle"; S.tmp.err = ""; }
     if (id === "youtube") S.yt = { state: "idle", text: "", query: "", err: "", typed: "" };
     if (id === "talk") S.talk = { to: null, msg: "", state: "idle", err: "", copied: false };
     render();
@@ -1577,6 +1859,32 @@
 
     var dest = ev.target.closest("[data-dest]");
     if (dest) { S.dest = Number(dest.dataset.dest); render(true); return; }
+
+    var kt = ev.target.closest("[data-kakao-t]");
+    if (kt) {
+      var ki = taxiDestInfo();
+      if (ki) {
+        var copyVal = ki.addr || ki.name;
+        copyText(copyVal, function (okCopy) {
+          var cs = el("kakaoCopyStatus");
+          if (cs) {
+            cs.textContent = okCopy
+              ? ("✅ 목적지 주소를 복사했습니다: " + copyVal + " — 카카오T에서 [어디로 갈까요]를 눌러 붙여넣으세요")
+              : ("복사가 안 되었습니다. 주소를 길게 눌러 직접 복사해 주세요: " + copyVal);
+          }
+          toast(okCopy ? "목적지 주소를 복사했습니다. 카카오T에서 붙여넣기 하세요" : "복사가 안 되었습니다. 주소를 직접 복사해 주세요");
+        });
+      } else {
+        toast("목적지를 먼저 고르거나 써 주세요");
+      }
+      return;   // 링크는 그대로 열립니다
+    }
+
+    var ytLink = ev.target.closest("[data-yt-q]");
+    if (ytLink) {
+      pushYtRecent(ytLink.dataset.ytQ);   // 자주 찾는 것·최근 찾은 것 버튼도 최근 목록에 저장
+      return;   // 링크는 그대로 열립니다
+    }
 
     var sos = ev.target.closest("[data-sos]");
     if (sos) { S.sos = sos.dataset.sos; render(); return; }
@@ -1597,6 +1905,22 @@
     if (act === "map-app") { S.mapApp = b.dataset.v; render(true); return; }
 
     if (act === "yt-mic") { ytListen(); return; }
+    if (act === "tmp-mic") { tmpListen(); return; }
+    if (act === "tmp-stop") { tmpStop(); return; }
+    if (act === "tmp-use") {
+      if (!(S.tmp.text || "").trim()) { toast("갈 곳을 먼저 말하거나 써 주세요"); return; }
+      S.dest = TMP_DEST; S.tmp.err = "";
+      render(true);
+      toast("이 주소를 목적지로 넣었습니다");
+      return;
+    }
+    if (act === "tmp-clear") {
+      stopTmpRec();
+      S.tmp.text = ""; S.tmp.err = ""; S.tmp.state = "idle";
+      if (S.dest === TMP_DEST) S.dest = null;
+      render(true);
+      return;
+    }
     if (act === "yt-stop") { ytStop(); return; }
     if (act === "yt-go") {
       var yv = el("ytInput") ? el("ytInput").value : "";
@@ -1604,6 +1928,7 @@
       if (!yv.trim()) { toast("보고 싶은 것을 먼저 써 주세요"); return; }
       var yq = cleanQuery(yv);
       S.yt.text = ""; S.yt.query = yq;
+      pushYtRecent(yq);
       window.location.href = ytUrl(yq);
       return;
     }
@@ -1657,6 +1982,10 @@
       updateTalkDom();
     } else if (ev.target.id === "ytInput") {
       S.yt.typed = ev.target.value;
+    } else if (ev.target.id === "tmpDestInput") {
+      S.tmp.text = ev.target.value;
+      S.tmp.err = "";
+      updateTaxiDom();
     }
   });
 
