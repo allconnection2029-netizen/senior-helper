@@ -223,6 +223,7 @@
   .tmpdest{background:#fff; border:2px dashed #8FA3C4; border-radius:.9rem; padding:.55rem .6rem; margin-top:.55rem}
   .tmpdest .tmphead{font-size:.86rem; font-weight:900; color:var(--blue); margin-bottom:.35rem; line-height:1.3}
   .tmpdest .tmphead .thint{font-size:.76rem; font-weight:800; color:#57606D}
+  .tmpdest .tmphint{font-size:.8rem; font-weight:800; color:#1F2A4A; line-height:1.35; margin:-.1rem 0 .4rem; word-break:keep-all}
   .tmpdest .tmprow{display:flex; gap:.4rem; align-items:stretch}
   .tmpdest input{flex:1 1 auto; min-width:0; font-family:inherit; font-size:1rem; padding:.5rem .6rem; border:2px solid var(--line); border-radius:.7rem; background:#FBFCFE; color:var(--ink)}
   .tmpdest input:focus{outline:3px solid #9DB8E8; border-color:var(--blue)}
@@ -389,6 +390,18 @@
     border-radius:.6rem; background:#FBFCFE; color:var(--ink);
   }
   .pair input:focus{outline:3px solid #9DB8E8; border-color:var(--blue)}
+  /* 택시 목적지: 한 줄(이름·주소)마다 붙는 네이버지도에서 주소 찾기 보조 버튼 */
+  .destset{margin-bottom:.55rem}
+  .destset:last-child{margin-bottom:0}
+  .destset .pair{margin-bottom:.28rem}
+  .mapfind{
+    display:flex; align-items:center; justify-content:center; gap:.3rem; width:100%;
+    min-height:2.45rem; padding:.3rem .5rem; border:2px dashed #9DB8E8; border-radius:.6rem;
+    background:#EDF2FB; color:var(--blue); font-weight:900; font-size:.8rem; line-height:1.25;
+    text-align:center; text-decoration:none; word-break:keep-all;
+  }
+  .mapfind:active{transform:translateY(1px); background:#DCE7FA}
+  .desthint{margin:.05rem 0 .45rem !important; line-height:1.4; word-break:keep-all}
 
   /* ── 토스트 ── */
   .toast{
@@ -799,27 +812,29 @@
     var listening = (S.tmp.state === "listening");
     h += '<div class="tmpdest" id="tmpDestBox">' +
       '<div class="tmphead">➕ 다른 곳 가기 <span class="thint">(말로 / 직접 입력)</span></div>' +
+      '<div class="tmphint" id="tmpDestHint">주소를 몰라도 가고 싶은 동네·건물 이름만 말하거나 쓰세요 (예: 상계동 ○○병원)</div>' +
       '<div class="tmprow">' +
-        '<input id="tmpDestInput" type="text" autocomplete="off" placeholder="예: 시청, ○○병원" value="' + esc(S.tmp.text || "") + '" aria-label="다른 곳 목적지 직접 입력">' +
+        '<input id="tmpDestInput" type="text" autocomplete="off" placeholder="예: 상계동 ○○병원" value="' + esc(S.tmp.text || "") + '" aria-label="다른 곳 목적지 직접 입력">' +
         (listening
           ? '<button class="tmpmic listening" id="tmpMicBtn" type="button" data-act="tmp-stop" aria-label="듣고 있습니다. 그만 듣기"><span class="ico" aria-hidden="true">🎤</span><span>듣는 중</span></button>'
           : '<button class="tmpmic" id="tmpMicBtn" type="button" data-act="tmp-mic" aria-label="눌러서 말하기"><span class="ico" aria-hidden="true">🎤</span><span>말로<br>말하기</span></button>') +
       '</div>';
     if (listening) {
-      h += '<div class="tmpstatus off" id="tmpDestState">듣고 있습니다… 가고 싶은 곳을 말씀해 주세요</div>';
+      h += '<div class="tmpstatus off" id="tmpDestState">듣고 있습니다… 가고 싶은 동네·건물 이름을 말씀해 주세요</div>';
     } else if (tmpText) {
       h += '<div class="tmpstatus" id="tmpDestState">' +
-        (tmpPressed ? "✅ 이 곳을 목적지로 넣었습니다" : "이 곳을 목적지로 넣으려면 ‘이 주소로 가기’를 누르세요") +
+        (tmpPressed ? "✅ 이 곳을 목적지로 넣었습니다 — 상담원·카카오T에 이 이름·주소를 그대로 쓰면 됩니다"
+                    : "이 곳을 목적지로 넣으려면 ‘이 곳으로 가기’를 누르세요") +
         ' (새로고침하면 지워집니다)</div>' +
         '<div class="tmprow2" id="tmpActions">' +
           '<button class="btn sm ' + (tmpPressed ? "solid" : "ghost") + '" id="tmpUseBtn" type="button" data-act="tmp-use">' +
-            (tmpPressed ? "✅ 목적지로 설정됨" : "이 주소로 가기") + '</button>' +
+            (tmpPressed ? "✅ 목적지로 설정됨" : "이 곳으로 가기") + '</button>' +
           '<button class="btn sm ghost" type="button" data-act="tmp-clear">지우기</button>' +
         '</div>';
     } else {
       h += '<div class="tmpstatus off" id="tmpDestState">여기에 쓴 곳은 저장되지 않고 이 화면에서만 씁니다.</div>' +
         '<div class="tmprow2" id="tmpActions" style="display:none">' +
-          '<button class="btn sm ghost" id="tmpUseBtn" type="button" data-act="tmp-use">이 주소로 가기</button>' +
+          '<button class="btn sm ghost" id="tmpUseBtn" type="button" data-act="tmp-use">이 곳으로 가기</button>' +
           '<button class="btn sm ghost" type="button" data-act="tmp-clear">지우기</button>' +
         '</div>';
     }
@@ -853,9 +868,9 @@
     var b120Local = '<a class="btn tel ghost col" data-call120 href="tel:02-120"><span>☎️ 120 동행콜택시</span>' +
       '<span class="bs">서울 전용 · 서울에서 출발할 때만</span></a>';
     var guideKakao = '<div class="callguide kakao" id="guideKakao">' +
-      '<div class="cg-big">카카오T가 열리면 <b>[어디로 갈까요]</b>를 눌러 목적지를 선택(또는 붙여넣기)하세요</div>' +
+      '<div class="cg-big">카카오T가 열리면 <b>[어디로 갈까요]</b>를 눌러 목적지(이름·주소)를 <b>붙여넣기</b>한 뒤, <b>검색 목록에서 맞는 곳을 누르세요</b></div>' +
       '<div class="cg-note" id="kakaoCopyStatus">' +
-        (dInfo ? ("누르면 목적지 주소를 복사해 둡니다: " + esc(dInfo.addr || dInfo.name)) : "목적지를 먼저 고르거나 위에 써 주세요.") + '</div></div>';
+        (dInfo ? ("누르면 목적지(이름·주소)를 복사해 둡니다 — 카카오T에서 붙여넣은 뒤 검색 목록에서 맞는 곳을 누르세요: " + esc(dInfo.addr || dInfo.name)) : "목적지를 먼저 고르거나 위에 써 주세요.") + '</div></div>';
     var btnKakao = '<a class="btn tel yellow" data-kakao-t href="' + KAKAO_T + '" target="_blank" rel="noopener">🚕 카카오T 앱 열기</a>';
 
     if (isLocal) {
@@ -951,20 +966,20 @@
     var st = el("tmpDestState");
     if (st) {
       st.className = "tmpstatus" + (tmpText ? "" : " off");
-      st.textContent = tmpText ? "✅ 이 곳을 목적지로 넣었습니다 (새로고침하면 지워집니다)"
+      st.textContent = tmpText ? "✅ 이 곳을 목적지로 넣었습니다 — 상담원·카카오T에 이 이름·주소를 그대로 쓰면 됩니다 (새로고침하면 지워집니다)"
                                : "여기에 쓴 곳은 저장되지 않고 이 화면에서만 씁니다.";
     }
     var actions = el("tmpActions");
     if (actions) actions.style.display = tmpText ? "flex" : "none";
     var useBtn = el("tmpUseBtn");
     if (useBtn) {
-      useBtn.textContent = (S.dest === TMP_DEST) ? "✅ 목적지로 설정됨" : "이 주소로 가기";
+      useBtn.textContent = (S.dest === TMP_DEST) ? "✅ 목적지로 설정됨" : "이 곳으로 가기";
       useBtn.className = "btn sm " + ((S.dest === TMP_DEST) ? "solid" : "ghost");
     }
     var kst = el("kakaoCopyStatus");
     if (kst) {
       var info = taxiDestInfo();
-      kst.textContent = info ? ("누르면 목적지 주소를 복사해 둡니다: " + (info.addr || info.name))
+      kst.textContent = info ? ("누르면 목적지(이름·주소)를 복사해 둡니다 — 카카오T에서 붙여넣은 뒤 검색 목록에서 맞는 곳을 누르세요: " + (info.addr || info.name))
                              : "목적지를 먼저 고르거나 위에 써 주세요.";
     }
     var err = el("tmpDestErr");
@@ -2184,6 +2199,12 @@
   }
 
   /* ───────────── 10. 자녀 설정 ───────────── */
+  /* 목적지 이름으로 네이버지도 검색 주소 만들기 (이름이 비면 네이버지도 첫 화면) */
+  function naverMapUrl(name) {
+    var q = String(name || "").trim();
+    return q ? ("https://map.naver.com/p/search/" + encodeURIComponent(q)) : "https://map.naver.com/";
+  }
+
   function viewSettings() {
     var sc = data.scale || 1;
     var h = '<h2 class="lead">⚙ 자녀 설정</h2>' +
@@ -2205,12 +2226,16 @@
     }
     h += '</div>';
 
-    h += '<div class="setblock"><div class="sethead">🚕 택시 목적지 (최대 4곳)</div>';
+    h += '<div class="setblock"><div class="sethead">🚕 택시 목적지 (최대 4곳)</div>' +
+      '<p class="hint desthint">정확한 도로명 주소를 넣어두면 기사님·카카오T 안내가 훨씬 정확합니다. 이름을 쓰고 <b>🗺️ 네이버지도에서 주소 찾기</b>를 누른 뒤, 지도에서 찾은 도로명 주소를 복사해 주소 칸에 붙여넣으세요.</p>';
     for (var j = 0; j < N_DEST; j++) {
       var d = data.destinations[j];
-      h += '<div class="pair">' +
+      h += '<div class="destset">' +
+        '<div class="pair">' +
         '<input id="f-d-' + j + '-name" type="text" autocomplete="off" placeholder="이름 (예: 집)" value="' + esc(d.name) + '" aria-label="목적지 ' + (j + 1) + ' 이름">' +
         '<input id="f-d-' + j + '-addr" type="text" autocomplete="off" placeholder="주소" value="' + esc(d.addr) + '" aria-label="목적지 ' + (j + 1) + ' 주소">' +
+        '</div>' +
+        '<a class="mapfind" id="f-d-' + j + '-map" data-mapfind="' + j + '" href="' + esc(naverMapUrl(d.name)) + '" target="_blank" rel="noopener" aria-label="목적지 ' + (j + 1) + ' 네이버지도에서 주소 찾기">🗺️ 네이버지도에서 주소 찾기</a>' +
         '</div>';
     }
     h += '</div>';
@@ -2423,10 +2448,11 @@
           var cs = el("kakaoCopyStatus");
           if (cs) {
             cs.textContent = okCopy
-              ? ("✅ 목적지 주소를 복사했습니다: " + copyVal + " — 카카오T에서 [어디로 갈까요]를 눌러 붙여넣으세요")
-              : ("복사가 안 되었습니다. 주소를 길게 눌러 직접 복사해 주세요: " + copyVal);
+              ? ("✅ 목적지(이름·주소)를 복사했습니다: " + copyVal + " — 카카오T에서 붙여넣은 뒤 검색 목록에서 맞는 곳을 누르세요")
+              : ("복사가 안 되었습니다. 목적지를 길게 눌러 직접 복사해 주세요: " + copyVal);
           }
-          toast(okCopy ? "목적지 주소를 복사했습니다. 카카오T에서 붙여넣기 하세요" : "복사가 안 되었습니다. 주소를 직접 복사해 주세요");
+          toast(okCopy ? "목적지(이름·주소)를 복사했습니다 — 카카오T에서 붙여넣은 뒤 검색 목록에서 맞는 곳을 누르세요"
+                       : "복사가 안 되었습니다. 목적지를 직접 복사해 주세요", 2600);
         });
       } else {
         toast("목적지를 먼저 고르거나 써 주세요");
@@ -2465,7 +2491,7 @@
       if (!(S.tmp.text || "").trim()) { toast("갈 곳을 먼저 말하거나 써 주세요"); return; }
       S.dest = TMP_DEST; S.tmp.err = "";
       render(true);
-      toast("이 주소를 목적지로 넣었습니다");
+      toast("이 곳을 목적지로 넣었습니다");
       return;
     }
     if (act === "tmp-clear") {
@@ -2555,6 +2581,11 @@
       updateTalkDom();
     } else if (ev.target.id === "ytInput") {
       S.yt.typed = ev.target.value;
+    } else if (/^f-d-\d+-name$/.test(ev.target.id || "")) {
+      /* 목적지 이름을 쓰는 동안 그 줄의 [🗺️ 네이버지도에서 주소 찾기] 링크를 바로 바꿔 줍니다 */
+      var mj = ev.target.id.split("-")[2];
+      var ml = el("f-d-" + mj + "-map");
+      if (ml) ml.setAttribute("href", naverMapUrl(ev.target.value));
     } else if (ev.target.id === "tmpDestInput") {
       S.tmp.text = ev.target.value;
       S.tmp.err = "";
